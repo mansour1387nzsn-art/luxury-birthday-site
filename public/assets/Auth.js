@@ -1,25 +1,20 @@
 
 (() => {
-  "use strict";
+  const supabaseClient = window.supabaseClient;
 
-  const supabase = window.supabaseClient;
-
-  if (!supabase) {
-    document.body.innerHTML = `
-      <div style="direction:rtl;text-align:center;padding:40px;font-family:sans-serif">
-        اتصال Supabase پیدا نشد. فایل supabase.js را بررسی کنید.
-      </div>`;
+  if (!supabaseClient) {
+    document.body.innerHTML =
+      '<div style="direction:rtl;text-align:center;padding:40px;color:white;background:#10152d">خطا در اتصال به Supabase. فایل supabase.js را بررسی کنید.</div>';
     return;
   }
 
-  // جلوگیری از نمایش سایت قبل از تأیید ورود
-  const pageStyle = document.createElement("style");
-  pageStyle.textContent = `
-    body.auth-locked > *:not(#birthday-auth-overlay) {
-      visibility: hidden !important;
+  const style = document.createElement("style");
+  style.textContent = `
+    body.auth-locked > *:not(#auth-screen) {
+      display: none !important;
     }
 
-    #birthday-auth-overlay {
+    #auth-screen {
       position: fixed;
       inset: 0;
       z-index: 999999;
@@ -28,320 +23,225 @@
       justify-content: center;
       padding: 20px;
       direction: rtl;
-      background:
-        radial-gradient(circle at 20% 20%, #45306d 0%, transparent 40%),
-        radial-gradient(circle at 80% 80%, #652c65 0%, transparent 40%),
-        linear-gradient(135deg, #090d20, #17132d 55%, #25152e);
+      background: radial-gradient(circle at top, #30204f, #10152d 65%);
       font-family: Tahoma, sans-serif;
-      color: #fff;
+      color: white;
     }
 
-    #birthday-auth-overlay * {
-      box-sizing: border-box;
-    }
-
-    .birthday-login-card {
+    #auth-screen .auth-card {
       width: 100%;
-      max-width: 410px;
-      padding: 35px 25px;
-      border: 1px solid rgba(255,255,255,.18);
-      border-radius: 24px;
-      background: rgba(255,255,255,.09);
-      box-shadow: 0 20px 70px rgba(0,0,0,.35);
-      backdrop-filter: blur(18px);
+      max-width: 390px;
+      padding: 32px 25px;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 22px;
+      background: rgba(255,255,255,.08);
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
       text-align: center;
     }
 
-    .birthday-login-card h2 {
-      margin: 0 0 10px;
+    #auth-screen h2 {
+      margin: 0 0 12px;
       font-size: 25px;
-      color: #fff;
     }
 
-    .birthday-login-card p {
-      margin: 0 0 25px;
-      color: #ddd4eb;
+    #auth-screen p {
+      color: #d7cce9;
+      line-height: 1.8;
       font-size: 14px;
-      line-height: 1.9;
     }
 
-    .birthday-login-card input {
-      display: block;
+    #auth-screen input {
+      box-sizing: border-box;
       width: 100%;
-      height: 49px;
-      margin: 12px 0;
-      padding: 0 15px;
+      padding: 14px;
+      margin-top: 13px;
       border: 1px solid rgba(255,255,255,.2);
-      border-radius: 12px;
-      outline: none;
+      border-radius: 11px;
       background: rgba(0,0,0,.2);
       color: white;
-      font-size: 14px;
-      text-align: right;
+      font-size: 15px;
+      outline: none;
     }
 
-    .birthday-login-card input::placeholder {
-      color: #c9c1d5;
+    #auth-screen input::placeholder {
+      color: #c4bbd2;
     }
 
-    .birthday-login-card button {
+    #auth-screen button {
       width: 100%;
-      height: 49px;
-      margin-top: 12px;
+      padding: 14px;
+      margin-top: 17px;
       border: 0;
-      border-radius: 12px;
-      background: linear-gradient(100deg, #d879b8, #9274e8);
+      border-radius: 11px;
+      background: linear-gradient(100deg,#d66ba8,#8e70db);
       color: white;
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
     }
 
-    .birthday-login-card button:disabled {
+    #auth-screen button:disabled {
       opacity: .6;
       cursor: wait;
     }
 
-    #birthday-auth-message {
+    #auth-message {
       min-height: 28px;
-      margin-top: 15px;
-      color: #ffd1df;
+      margin-top: 12px;
+      color: #ffd2e6;
       font-size: 13px;
-      line-height: 1.8;
+      line-height: 1.7;
     }
 
-    #birthday-auth-user {
+    #auth-logout {
       position: fixed;
-      z-index: 99998;
-      top: 12px;
-      left: 12px;
-      display: none;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border: 1px solid rgba(255,255,255,.2);
-      border-radius: 20px;
-      background: rgba(15,15,35,.85);
-      color: white;
-      font: 12px Tahoma, sans-serif;
-    }
-
-    #birthday-auth-user button {
-      border: 0;
-      border-radius: 12px;
-      padding: 6px 10px;
-      background: #a64e83;
+      z-index: 999998;
+      top: 15px;
+      left: 15px;
+      width: auto;
+      padding: 9px 14px;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 9px;
+      background: #30204f;
       color: white;
       cursor: pointer;
     }
   `;
-  document.head.appendChild(pageStyle);
+  document.head.appendChild(style);
 
-  document.body.classList.add("auth-locked");
-
-  // ساخت صفحه ورود
-  const overlay = document.createElement("div");
-  overlay.id = "birthday-auth-overlay";
-  overlay.innerHTML = `
-    <div class="birthday-login-card">
-      <div style="font-size:42px;margin-bottom:12px">✦</div>
-      <h2>به دنیای دونفره‌مان خوش آمدی</h2>
-      <p>برای ورود به خاطرات مشترک، با حساب خودت وارد شو.</p>
-
-      <form id="birthday-login-form">
-        <input
-          id="birthday-email"
-          type="email"
-          placeholder="آدرس ایمیل"
-          autocomplete="username"
-          required
-        >
-
-        <input
-          id="birthday-password"
-          type="password"
-          placeholder="رمز عبور حساب"
-          autocomplete="current-password"
-          required
-        >
-
-        <button id="birthday-login-button" type="submit">
-          ورود به سایت
-        </button>
+  const screen = document.createElement("div");
+  screen.id = "auth-screen";
+  screen.innerHTML = `
+    <div class="auth-card">
+      <h2>خوش آمدی</h2>
+      <p>برای ورود به دنیای خاطرات، اطلاعات حساب خودت را وارد کن.</p>
+      <form id="auth-form">
+        <input id="auth-email" type="email"
+          placeholder="ایمیل" autocomplete="username" required>
+        <input id="auth-password" type="password"
+          placeholder="رمز عبور" autocomplete="current-password" required>
+        <button id="auth-submit" type="submit">ورود به سایت</button>
       </form>
-
-      <div id="birthday-auth-message" role="status"></div>
+      <div id="auth-message" role="status"></div>
     </div>
   `;
-  document.body.appendChild(overlay);
+  document.body.appendChild(screen);
 
-  // نوار حساب کاربری و خروج
-  const userBar = document.createElement("div");
-  userBar.id = "birthday-auth-user";
-  userBar.innerHTML = `
-    <span id="birthday-current-email"></span>
-    <button id="birthday-logout-button" type="button">خروج</button>
-  `;
-  document.body.appendChild(userBar);
-
-  const form = document.getElementById("birthday-login-form");
-  const loginButton = document.getElementById("birthday-login-button");
-  const message = document.getElementById("birthday-auth-message");
-  const emailInput = document.getElementById("birthday-email");
-  const passwordInput = document.getElementById("birthday-password");
+  const form = document.getElementById("auth-form");
+  const message = document.getElementById("auth-message");
+  const submit = document.getElementById("auth-submit");
 
   let checking = false;
 
-  function showMessage(text) {
-    message.textContent = text;
-  }
-
-  function showLogin(text = "") {
+  function lockPage() {
     document.body.classList.add("auth-locked");
-    overlay.style.display = "flex";
-    userBar.style.display = "none";
-    showMessage(text);
+    screen.style.display = "flex";
+    const logout = document.getElementById("auth-logout");
+    if (logout) logout.remove();
   }
 
-  function showWebsite(user) {
-    overlay.style.display = "none";
+  function showPage(user) {
     document.body.classList.remove("auth-locked");
-    userBar.style.display = "flex";
-    document.getElementById("birthday-current-email").textContent =
-      user.email || "حساب کاربری";
+    screen.style.display = "none";
+
+    let logout = document.getElementById("auth-logout");
+
+    if (!logout) {
+      logout = document.createElement("button");
+      logout.id = "auth-logout";
+      logout.textContent = "خروج";
+      document.body.appendChild(logout);
+
+      logout.addEventListener("click", async () => {
+        await supabaseClient.auth.signOut();
+        lockPage();
+      });
+    }
   }
 
-  // بررسی عضویت کاربر در فضای مشترک
   async function checkMembership(user) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
       .from("workspace_members")
-      .select("workspace_id, role")
+      .select("workspace_id,role")
       .eq("user_id", user.id)
       .limit(1);
 
-    if (error) {
-      console.error("Membership check error:", error);
-      showLogin("خطا در بررسی دسترسی. تنظیمات دسترسی جدول workspace_members را بررسی کنید.");
-      return false;
-    }
+    if (error) throw error;
 
     if (!data || data.length === 0) {
-      await supabase.auth.signOut();
-      showLogin("این حساب به فضای مشترک سایت دسترسی ندارد.");
-      return false;
+      throw new Error("این حساب عضو فضای مشترک نیست.");
     }
 
-    return true;
+    return data[0];
   }
 
-  async function verifyUser(user) {
-    if (!user || checking) return;
-
-    checking = true;
-    showMessage("در حال بررسی دسترسی حساب...");
+  async function validateUser(user) {
+    lockPage();
 
     try {
-      const allowed = await checkMembership(user);
-
-      if (allowed) {
-        showWebsite(user);
-      }
+      await checkMembership(user);
+      showPage(user);
+      message.textContent = "";
     } catch (error) {
-      console.error(error);
-      showLogin("بررسی حساب با مشکل روبه‌رو شد. دوباره تلاش کنید.");
-    } finally {
-      checking = false;
+      await supabaseClient.auth.signOut();
+      lockPage();
+      message.textContent =
+        error.message || "بررسی دسترسی حساب ناموفق بود.";
     }
   }
 
-  // ورود با ایمیل و رمز عبور
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
+    if (checking) return;
+    checking = true;
+    submit.disabled = true;
+    submit.textContent = "در حال ورود...";
+    message.textContent = "";
 
-    if (!email || !password) {
-      showMessage("ایمیل و رمز عبور را وارد کنید.");
-      return;
-    }
-
-    loginButton.disabled = true;
-    loginButton.textContent = "در حال ورود...";
-    showMessage("");
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
+      const { data, error } = await supabaseClient.auth
+        .signInWithPassword({ email, password });
 
-      if (error) {
-        showMessage("ورود انجام نشد. ایمیل یا رمز عبور را بررسی کنید.");
-        return;
-      }
+      if (error) throw error;
 
-      if (!data.user) {
-        showMessage("اطلاعات حساب دریافت نشد. دوباره تلاش کنید.");
-        return;
-      }
-
-      checking = true;
-      showMessage("ورود موفق بود؛ در حال بررسی دسترسی...");
-
-      const allowed = await checkMembership(data.user);
-
-      if (allowed) {
-        showWebsite(data.user);
-        passwordInput.value = "";
-      }
+      await validateUser(data.user);
     } catch (error) {
-      console.error(error);
-      showMessage("خطایی رخ داد. اتصال اینترنت و تنظیمات را بررسی کنید.");
+      message.textContent =
+        error.message || "ورود ناموفق بود. اطلاعات را بررسی کن.";
     } finally {
       checking = false;
-      loginButton.disabled = false;
-      loginButton.textContent = "ورود به سایت";
+      submit.disabled = false;
+      submit.textContent = "ورود به سایت";
+      document.getElementById("auth-password").value = "";
     }
   });
 
-  // خروج از حساب
-  document.getElementById("birthday-logout-button")
-    .addEventListener("click", async () => {
-      const { error } = await supabase.auth.signOut();
+  async function initializeAuth() {
+    lockPage();
 
-      if (error) {
-        alert("خروج انجام نشد. دوباره تلاش کنید.");
-        return;
-      }
-
-      showLogin("از حساب خارج شدید.");
-    });
-
-  // کنترل تغییر وضعیت ورود
-  supabase.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_OUT") {
-      showLogin("برای مشاهده سایت دوباره وارد شوید.");
-    }
-  });
-
-  // بررسی اینکه قبلاً وارد شده‌ای یا نه
-  (async () => {
-    showLogin("در حال بررسی وضعیت ورود...");
-
-    const { data, error } = await supabase.auth.getSession();
+    const { data, error } = await supabaseClient.auth.getSession();
 
     if (error) {
-      showLogin("دریافت وضعیت حساب با مشکل روبه‌رو شد.");
+      message.textContent = "خطا در بررسی نشست حساب: " + error.message;
       return;
     }
 
-    if (!data.session || !data.session.user) {
-      showLogin("");
-      return;
+    if (data.session?.user) {
+      await validateUser(data.session.user);
+    } else {
+      lockPage();
     }
 
-    await verifyUser(data.session.user);
-  })();
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session) {
+        lockPage();
+      }
+    });
+  }
 
+  initializeAuth();
 })();
