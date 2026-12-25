@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>I Had No Words, So I Gave You A Rose · مهدیه</title>
+  <meta name="theme-color" content="#05050f" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌹</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="/.netlify/images?url=/img/rose-couple.png&w=900&fm=webp" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <style>
+    html, body {
+      height: 100%;
+      overscroll-behavior: none;
+    }
+    body {
+      overflow: hidden;
+    }
+    .sky {
+      background:
+        radial-gradient(60% 45% at 50% 55%, rgba(255, 107, 157, 0.14), transparent 70%),
+        radial-gradient(80% 60% at 0% 100%, rgba(96, 165, 250, 0.14), transparent 70%),
+        radial-gradient(70% 60% at 100% 0%, rgba(192, 132, 252, 0.18), transparent 70%),
+        linear-gradient(180deg, #05050f 0%, #110826 60%, #0a0a22 100%);
+    }
+    #fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .stage {
+      /* no z-index here: keeps the artwork's screen blend working against the sky */
+      position: relative;
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(max(14px, env(safe-area-inset-top)) + 3.6rem) 1rem calc(max(14px, env(safe-area-inset-bottom)) + 4.4rem);
+      gap: clamp(0.6rem, 2vh, 1.4rem);
+    }
+
+    /* ---------- the words ---------- */
+    .poem {
+      text-align: center;
+      direction: ltr;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 500;
+      color: #fbeef5;
+      font-size: clamp(1.55rem, min(6vw, 5.2vh), 3.3rem);
+      line-height: 1.25;
+      text-shadow: 0 0 22px rgba(255, 107, 157, 0.65), 0 0 50px rgba(192, 132, 252, 0.35);
+      min-height: 2.6em;
+    }
+    .poem .line {
+      display: block;
+    }
+    .poem .w {
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .poem .ch {
+      display: inline-block;
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(0.35em);
+    }
+    .play .poem .ch {
+      animation: letter 1s var(--ease) forwards;
+      animation-delay: calc(var(--start) + var(--i) * 55ms);
+    }
+    .poem .line2 {
+      --start: 7.1s;
+    }
+    .poem .line1 {
+      --start: 5.4s;
+    }
+    .poem .rose-word {
+      background: linear-gradient(100deg, #ff6b9d, #ffb3cf 40%, #c084fc 70%, #60a5fa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .poem .rose-word .ch {
+      background: inherit;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    @keyframes letter {
+      to { opacity: 1; filter: blur(0); transform: none; }
+    }
+
+    /* ---------- the art ---------- */
+    .art {
+      position: relative;
+      width: min(88vw, 54svh, 560px);
+      aspect-ratio: 1;
+      flex-shrink: 0;
+    }
+    .art img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: screen;
+      -webkit-mask-image: linear-gradient(to top, #000 45%, transparent 55%);
+      mask-image: linear-gradient(to top, #000 45%, transparent 55%);
+      -webkit-mask-size: 100% 220%;
+      mask-size: 100% 220%;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: 0 0%;
+      mask-position: 0 0%;
+    }
+    .play .art img {
+      animation: draw 5s cubic-bezier(0.45, 0.05, 0.3, 1) 0.5s forwards, breathe 5s ease-in-out 6s infinite;
+    }
+    @keyframes draw {
+      to { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
+    }
+    @keyframes breathe {
+      0%, 100% { -webkit-mask-position: 0 100%; mask-position: 0 100%; filter: brightness(1); }
+      50% { -webkit-mask-position: 0 100%; mask-position: 0 100%; filter: brightness(1.2) saturate(1.1); }
+    }
+    .bloom {
+      /* halo over the rose in the artwork */
+      position: absolute;
+      left: 50.3%;
+      top: 36.5%;
+      width: 34%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%) scale(0.4);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 140, 185, 0.55), rgba(192, 132, 252, 0.18) 45%, transparent 70%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .play .bloom {
+      animation: bloom 1.6s var(--ease) 4.6s forwards, pulse 3.2s ease-in-out 6.2s infinite;
+    }
+    @keyframes bloom {
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      50% { opacity: 0.65; transform: translate(-50%, -50%) scale(1.15); }
+    }
+    .ground-glow {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      bottom: 4%;
+      height: 10%;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(192, 132, 252, 0.35), transparent);
+      filter: blur(8px);
+      opacity: 0;
+    }
+    .play .ground-glow {
+      animation: fade 2s ease 1s forwards;
+    }
+
+    /* ---------- dedication ---------- */
+    .dedication {
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .play .dedication {
+      animation: fadeUp 1.6s var(--ease) 9.2s forwards;
+    }
+    .dedication .fa {
+      display: block;
+      font-size: clamp(1rem, min(3.4vw, 2.6vh), 1.3rem);
+      color: #f1e4ff;
+      font-weight: 400;
+    }
+    .dedication .sig {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: clamp(0.85rem, 2.6vw, 1rem);
+      color: var(--pink-soft);
+      letter-spacing: 0.02em;
+    }
+    @keyframes fade { to { opacity: 1; } }
+    @keyframes fadeUp { to { opacity: 1; transform: none; } }
+
+    .controls {
+      position: fixed;
+      z-index: 10;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s;
+    }
+    .controls.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .controls .btn {
+      padding: 0.7rem 1.4rem;
+      font-size: 0.92rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .poem .ch, .dedication, .bloom, .ground-glow { opacity: 1 !important; filter: none !important; transform: none !important; }
+      .bloom { transform: translate(-50%, -50%) !important; }
+      .art img { -webkit-mask-position: 0 100% !important; mask-position: 0 100% !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div class="topbar">
+    <a class="pill" href="/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6" /></svg>
+      <span>بازگشت<span class="pill-label-long"> به خانه</span></span>
+    </a>
+    <a class="pill" href="/snow">
+      <span><span class="pill-label-long">بعدی: </span>صحنه زمستانی</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6" /></svg>
+    </a>
+  </div>
+
+  <main class="stage" id="stage">
+    <h1 class="poem" aria-label="I Had No Words, So I Gave You A Rose.">
+      <span class="line line1 split" aria-hidden="true">I Had No Words,</span>
+      <span class="line line2 split" aria-hidden="true">So I Gave You A <span class="rose-word">Rose.</span></span>
+    </h1>
+
+    <div class="art">
+      <div class="ground-glow"></div>
+      <img id="art"
+        src="/.netlify/images?url=/img/rose-couple.png&w=900&fm=webp"
+        srcset="/.netlify/images?url=/img/rose-couple.png&w=600&fm=webp 600w, /.netlify/images?url=/img/rose-couple.png&w=900&fm=webp 900w, /.netlify/images?url=/img/rose-couple.png&w=1200&fm=webp 1200w"
+        sizes="(min-width: 640px) 560px, 88vw"
+        width="900" height="900"
+        alt="طرح نورانی یک زوج؛ مرد یک شاخه رز به زن هدیه می‌دهد" />
+      <div class="bloom"></div>
+    </div>
+
+    <p class="dedication">
+      <span class="fa">هیچ کلمه‌ای پیدا نکردم… پس یک رز به تو دادم 🌹</span>
+      <span class="sig">برای مهدیه، با تمامِ قلبم</span>
+    </p>
+  </main>
+
+  <div class="controls" id="controls">
+    <button class="btn btn-ghost" id="replay">↻ دوباره ببین · <span class="en">Replay</span></button>
+  </div>
+
+  <script src="/assets/stars.js" defer></script>
+  <script>
+  (function () {
+    const stage = document.getElementById('stage');
+    const controls = document.getElementById('controls');
+    const art = document.getElementById('art');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---------- split the poem into letters (words kept intact) ----------
+    document.querySelectorAll('.split').forEach((line) => {
+      let i = 0;
+      const wrap = (node) => {
+        if (node.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          node.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const w = document.createElement('span');
+            w.className = 'w';
+            for (const ch of part) {
+              const s = document.createElement('span');
+              s.className = 'ch';
+              s.style.setProperty('--i', i++);
+              s.textContent = ch;
+              w.appendChild(s);
+            }
+            frag.appendChild(w);
+          });
+          node.replaceWith(frag);
+        } else {
+          [...node.childNodes].forEach(wrap);
+        }
+      };
+      [...line.childNodes].forEach(wrap);
+    });
+
+    function play() {
+      stage.classList.remove('play');
+      controls.classList.remove('show');
+      void stage.offsetWidth; // restart CSS animations
+      stage.classList.add('play');
+      startTime = performance.now();
+      setTimeout(() => controls.classList.add('show'), reduce ? 0 : 10500);
+    }
+    document.getElementById('replay').addEventListener('click', () => {
+      petals.length = 0;
+      sparks.length = 0;
+      play();
+    });
+
+    // ---------- petals & sparkles ----------
+    const fx = document.getElementById('fx');
+    const ctx = fx.getContext('2d');
+    let W = 0, H = 0, dpr = 1, startTime = performance.now();
+    const petals = [];
+    const sparks = [];
+    const sparkColors = ['255,179,207', '255,255,255', '192,132,252', '147,197,253'];
+
+    function resize() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = innerWidth;
+      H = innerHeight;
+      fx.width = W * dpr;
+      fx.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    addEventListener('resize', resize);
+    resize();
+
+    function rosePoint() {
+      const r = art.getBoundingClientRect();
+      return { x: r.left + r.width * 0.503, y: r.top + r.height * 0.36, s: r.width };
+    }
+
+    function newPetal() {
+      return {
+        x: Math.random() * W,
+        y: -30 - Math.random() * 60,
+        size: 7 + Math.random() * 9,
+        vy: 0.45 + Math.random() * 0.7,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.01 + Math.random() * 0.015,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.03,
+        flip: Math.random() * Math.PI * 2,
+        hue: Math.random(),
+      };
+    }
+
+    function drawPetal(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(Math.cos(p.flip) * 0.9 + 0.1, 1);
+      const s = p.size;
+      const g = ctx.createLinearGradient(0, -s, 0, s);
+      if (p.hue < 0.7) {
+        g.addColorStop(0, '#ffc2d9');
+        g.addColorStop(1, '#ff6b9d');
+      } else {
+        g.addColorStop(0, '#f0dcff');
+        g.addColorStop(1, '#c084fc');
+      }
+      ctx.fillStyle = g;
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(0, s);
+      ctx.bezierCurveTo(s * 1.1, s * 0.4, s * 0.8, -s * 0.9, 0, -s);
+      ctx.bezierCurveTo(-s * 0.8, -s * 0.9, -s * 1.1, s * 0.4, 0, s);
+      ctx.fill();
+      ctx.globalAlpha = 0.35;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.8);
+      ctx.quadraticCurveTo(s * 0.15, 0, 0, -s * 0.7);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function frame(now) {
+      const t = (now - startTime) / 1000;
+      ctx.clearRect(0, 0, W, H);
+
+      const maxPetals = W < 640 ? 12 : 22;
+      if (t > 5 && petals.length < maxPetals && Math.random() < 0.04) petals.push(newPetal());
+
+      for (let i = petals.length - 1; i >= 0; i--) {
+        const p = petals[i];
+        p.sway += p.swaySpeed;
+        p.flip += 0.03;
+        p.rot += p.vr;
+        p.x += Math.sin(p.sway) * 0.7 + 0.15;
+        p.y += p.vy;
+        drawPetal(p);
+        if (p.y > H + 40) petals.splice(i, 1);
+      }
+
+      // sparkles drifting up from the rose once it blooms
+      if (t > 4.8) {
+        const rp = rosePoint();
+        if (Math.random() < 0.5) {
+          sparks.push({
+            x: rp.x + (Math.random() - 0.5) * rp.s * 0.08,
+            y: rp.y + (Math.random() - 0.5) * rp.s * 0.05,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: -0.3 - Math.random() * 0.8,
+            life: 1,
+            r: 0.6 + Math.random() * 1.6,
+            c: sparkColors[(Math.random() * sparkColors.length) | 0],
+          });
+        }
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx + Math.sin(now * 0.002 + i) * 0.15;
+        s.y += s.vy;
+        s.life -= 0.008;
+        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(${s.c},${s.life * 0.9})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(${s.c},${s.life * 0.15})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+
+      if (!reduce) requestAnimationFrame(frame);
+    }
+
+    const begin = () => {
+      play();
+      requestAnimationFrame(frame);
+    };
+    if (art.complete) begin();
+    else {
+      art.addEventListener('load', begin, { once: true });
+      art.addEventListener('error', begin, { once: true });
+    }
+  })();
+  </script>
+  <script src="/assets/music.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>صحنه‌ی زمستانی جادویی · Winter Magic for Mahdieh</title>
+  <meta name="theme-color" content="#0b1640" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <style>
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: #070b24;
+      overscroll-behavior: none;
+    }
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .caption {
+      position: fixed;
+      z-index: 10;
+      inset-inline: 0;
+      top: 61%;
+      text-align: center;
+      padding-inline: 1.2rem;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 1.8s var(--ease), transform 1.8s var(--ease);
+    }
+    .caption.show {
+      opacity: 1;
+      transform: none;
+    }
+    .caption .en {
+      display: block;
+      font-size: clamp(1.5rem, 4.6vw, 2.6rem);
+      color: #f1f6ff;
+      text-shadow: 0 0 24px rgba(96, 165, 250, 0.9), 0 0 50px rgba(192, 132, 252, 0.6);
+      line-height: 1.35;
+    }
+    .caption .fa {
+      display: block;
+      margin-top: 0.5rem;
+      font-size: clamp(1rem, 2.8vw, 1.3rem);
+      font-weight: 400;
+      color: #cfe0ff;
+      text-shadow: 0 0 16px rgba(96, 165, 250, 0.7);
+    }
+    .title-chip {
+      pointer-events: none;
+      font-size: 0.9rem;
+      color: #dbe8ff;
+      text-shadow: 0 0 14px rgba(96, 165, 250, 0.9);
+      white-space: nowrap;
+    }
+    @media (max-width: 560px) {
+      .title-chip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="صحنه‌ی زمستانی با برف و ذراتی که اسم مهدیه را می‌سازند" role="img"></canvas>
+
+  <div class="topbar">
+    <a class="pill" href="/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6" /></svg>
+      <span>بازگشت<span class="pill-label-long"> به خانه</span></span>
+    </a>
+    <span class="title-chip">❄️ صحنه‌ی زمستانی مهدیه</span>
+    <a class="pill" href="/hearts">
+      <span><span class="pill-label-long">بعدی: </span>قلب کلمات</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6" /></svg>
+    </a>
+  </div>
+
+  <div class="caption" id="caption">
+    <span class="en">Happy Birthday, my winter star</span>
+    <span class="fa">حتی زمستون هم کنار تو گرمه ❄️💙</span>
+  </div>
+
+  <div class="hint" id="hint">لمس کن تا برف‌ها بچرخن · <span class="en">Tap to stir the snow</span></div>
+
+  <script>
+  (function () {
+    const cv = document.getElementById('scene');
+    const ctx = cv.getContext('2d');
+    const caption = document.getElementById('caption');
+    const hint = document.getElementById('hint');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let W = 0, H = 0, dpr = 1;
+    let bg = document.createElement('canvas');
+    let flakesBack = [], flakesFront = [], dots = [], targets = [];
+    let textCenterY = 0;
+    const pointer = { x: -9999, y: -9999, active: false };
+    let burstUntil = 0;
+    let started = performance.now();
+
+    // ---------- sprites ----------
+    function glowSprite(rgb, size) {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const g = c.getContext('2d');
+      const grd = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      grd.addColorStop(0, `rgba(${rgb},1)`);
+      grd.addColorStop(0.25, `rgba(${rgb},0.8)`);
+      grd.addColorStop(0.6, `rgba(${rgb},0.15)`);
+      grd.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = grd;
+      g.fillRect(0, 0, size, size);
+      return c;
+    }
+    function crystalSprite(size) {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const g = c.getContext('2d');
+      g.translate(size / 2, size / 2);
+      g.strokeStyle = 'rgba(235,245,255,0.95)';
+      g.lineWidth = size / 22;
+      g.lineCap = 'round';
+      g.shadowColor = 'rgba(150,200,255,1)';
+      g.shadowBlur = size / 6;
+      const r = size * 0.36;
+      for (let i = 0; i < 6; i++) {
+        g.rotate(Math.PI / 3);
+        g.beginPath();
+        g.moveTo(0, 0); g.lineTo(0, -r);
+        g.moveTo(0, -r * 0.55); g.lineTo(-r * 0.22, -r * 0.75);
+        g.moveTo(0, -r * 0.55); g.lineTo(r * 0.22, -r * 0.75);
+        g.stroke();
+      }
+      return c;
+    }
+    const snowSprite = glowSprite('235,244,255', 64);
+    const crystal = crystalSprite(64);
+    const palette = [
+      glowSprite('255,107,157', 48),
+      glowSprite('255,160,200', 48),
+      glowSprite('192,132,252', 48),
+      glowSprite('140,170,255', 48),
+      glowSprite('96,165,250', 48),
+    ];
+    const whiteDot = glowSprite('255,255,255', 48);
+
+    // ---------- deterministic noise for hills ----------
+    function ridge(x, seed, amp, freq) {
+      return (
+        Math.sin(x * freq + seed) * amp +
+        Math.sin(x * freq * 2.3 + seed * 1.7) * amp * 0.45 +
+        Math.sin(x * freq * 5.1 + seed * 0.3) * amp * 0.18
+      );
+    }
+
+    function buildBackground() {
+      bg.width = W * dpr;
+      bg.height = H * dpr;
+      const g = bg.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const sky = g.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#060a26');
+      sky.addColorStop(0.45, '#1b1450');
+      sky.addColorStop(0.75, '#2c2a78');
+      sky.addColorStop(1, '#3b4a9c');
+      g.fillStyle = sky;
+      g.fillRect(0, 0, W, H);
+
+      // distant stars
+      for (let i = 0; i < Math.min(260, (W * H) / 5000); i++) {
+        g.globalAlpha = Math.random() * 0.7 + 0.2;
+        g.fillStyle = '#fff';
+        g.beginPath();
+        g.arc(Math.random() * W, Math.random() * H * 0.6, Math.random() * 1.1 + 0.2, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+
+      // moon
+      const mx = W * (W < 700 ? 0.8 : 0.82);
+      const my = H * (W < 700 ? 0.15 : 0.2);
+      const mr = Math.min(W, H) * 0.055 + 14;
+      const halo = g.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 6);
+      halo.addColorStop(0, 'rgba(255,190,220,0.45)');
+      halo.addColorStop(0.4, 'rgba(192,132,252,0.12)');
+      halo.addColorStop(1, 'rgba(96,165,250,0)');
+      g.fillStyle = halo;
+      g.fillRect(0, 0, W, H);
+      const moon = g.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, mr * 0.1, mx, my, mr);
+      moon.addColorStop(0, '#fffafc');
+      moon.addColorStop(1, '#ffd3e6');
+      g.fillStyle = moon;
+      g.beginPath();
+      g.arc(mx, my, mr, 0, Math.PI * 2);
+      g.fill();
+
+      // mountain layers
+      const layers = [
+        { base: 0.66, amp: 0.09, freq: 0.004, seed: 1.2, top: '#4b4fa6', bottom: '#2b2c72', snow: 'rgba(230,236,255,0.55)' },
+        { base: 0.75, amp: 0.06, freq: 0.006, seed: 4.1, top: '#6c79c9', bottom: '#3a3f8c', snow: 'rgba(240,245,255,0.7)' },
+        { base: 0.85, amp: 0.035, freq: 0.005, seed: 7.7, top: '#e8efff', bottom: '#9fb4ec', snow: null },
+      ];
+      layers.forEach((L, li) => {
+        const pts = [];
+        for (let x = -10; x <= W + 10; x += 6) {
+          pts.push([x, H * L.base - ridge(x, L.seed, H * L.amp, L.freq) - (li < 2 ? H * L.amp * 0.6 : 0)]);
+        }
+        const grd = g.createLinearGradient(0, H * (L.base - L.amp * 2), 0, H);
+        grd.addColorStop(0, L.top);
+        grd.addColorStop(1, L.bottom);
+        g.fillStyle = grd;
+        g.beginPath();
+        g.moveTo(-10, H);
+        pts.forEach(([x, y]) => g.lineTo(x, y));
+        g.lineTo(W + 10, H);
+        g.closePath();
+        g.fill();
+        if (L.snow) {
+          // snowy caps along the ridge
+          g.strokeStyle = L.snow;
+          g.lineWidth = 2;
+          g.beginPath();
+          pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+          g.stroke();
+        }
+        if (li === 2) {
+          // pine trees on the front hill
+          const count = Math.round(W / 70);
+          for (let i = 0; i < count; i++) {
+            const tx = (i + 0.5 + (Math.sin(i * 12.9) * 0.4)) * (W / count);
+            if (tx > W * 0.3 && tx < W * 0.7 && Math.sin(i * 3.3) > -0.2) continue; // keep the centre open
+            const ty = H * L.base - ridge(tx, L.seed, H * L.amp, L.freq) + 6;
+            const th = 34 + Math.abs(Math.sin(i * 7.1)) * 46;
+            drawPine(g, tx, ty, th);
+          }
+        }
+      });
+
+      // soft fog
+      const fog = g.createLinearGradient(0, H * 0.6, 0, H);
+      fog.addColorStop(0, 'rgba(192,132,252,0)');
+      fog.addColorStop(1, 'rgba(255,179,207,0.14)');
+      g.fillStyle = fog;
+      g.fillRect(0, H * 0.6, W, H * 0.4);
+    }
+
+    function drawPine(g, x, y, h) {
+      const w = h * 0.5;
+      g.fillStyle = '#1d2a66';
+      g.fillRect(x - 2, y - h * 0.12, 4, h * 0.14);
+      for (let k = 0; k < 3; k++) {
+        const ty = y - h * 0.12 - k * h * 0.27;
+        const tw = w * (1 - k * 0.25);
+        g.fillStyle = '#22306f';
+        g.beginPath();
+        g.moveTo(x, ty - h * 0.42);
+        g.lineTo(x - tw / 2, ty);
+        g.lineTo(x + tw / 2, ty);
+        g.closePath();
+        g.fill();
+        g.fillStyle = 'rgba(235,242,255,0.85)';
+        g.beginPath();
+        g.moveTo(x, ty - h * 0.42);
+        g.lineTo(x - tw * 0.28, ty - h * 0.18);
+        g.lineTo(x, ty - h * 0.24);
+        g.lineTo(x + tw * 0.28, ty - h * 0.18);
+        g.closePath();
+        g.fill();
+      }
+    }
+
+    // ---------- snow ----------
+    function makeFlake(front) {
+      return {
+        x: Math.random() * W,
+        y: Math.random() * H,
+        z: front ? 0.7 + Math.random() * 0.6 : 0.2 + Math.random() * 0.5,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.5 + Math.random() * 1.2,
+        crystal: front && Math.random() < 0.18,
+        vx: 0,
+        vy: 0,
+      };
+    }
+
+    // ---------- text particles ----------
+    async function buildTargets() {
+      try {
+        await document.fonts.load('900 100px Vazirmatn', 'مهدیه');
+      } catch (e) {}
+      const off = document.createElement('canvas');
+      off.width = W;
+      off.height = H;
+      const o = off.getContext('2d', { willReadFrequently: true });
+      let size = Math.min(W * 0.34, H * 0.3, 280);
+      o.font = `900 ${size}px Vazirmatn, Tahoma, sans-serif`;
+      const mw = o.measureText('مهدیه').width;
+      if (mw > W * 0.84) size *= (W * 0.84) / mw;
+      o.font = `900 ${size}px Vazirmatn, Tahoma, sans-serif`;
+      o.direction = 'rtl';
+      o.textAlign = 'center';
+      o.textBaseline = 'middle';
+      textCenterY = H * 0.4;
+      o.fillStyle = '#fff';
+      o.fillText('مهدیه', W / 2, textCenterY);
+
+      const img = o.getImageData(0, 0, W, H).data;
+      const gap = Math.max(3, Math.round(size / 40));
+      const pts = [];
+      for (let y = 0; y < H; y += gap) {
+        for (let x = 0; x < W; x += gap) {
+          if (img[(y * W + x) * 4 + 3] > 140) pts.push({ x, y });
+        }
+      }
+      const max = W < 700 ? 1100 : 2000;
+      while (pts.length > max) pts.splice((Math.random() * pts.length) | 0, 1);
+      targets = pts;
+
+      // place caption just under the name
+      caption.style.top = Math.min(H * 0.78, textCenterY + size * 0.62) + 'px';
+
+      // reuse existing dots where possible
+      const next = [];
+      for (let i = 0; i < targets.length; i++) {
+        const d = dots[i] || {
+          x: Math.random() * W,
+          y: -Math.random() * H * 0.8 - 20,
+          vx: 0,
+          vy: 0,
+          delay: Math.random() * 2600,
+          phase: Math.random() * Math.PI * 2,
+          size: 0.8 + Math.random() * 1.4,
+        };
+        d.tx = targets[i].x;
+        d.ty = targets[i].y;
+        const f = d.tx / W;
+        d.sprite = Math.random() < 0.12 ? whiteDot : palette[Math.min(palette.length - 1, Math.floor((1 - f) * palette.length))];
+        next.push(d);
+      }
+      dots = next;
+    }
+
+    function resize() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = innerWidth;
+      H = innerHeight;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildBackground();
+      const area = W * H;
+      flakesBack = Array.from({ length: Math.min(420, Math.round(area / 3600)) }, () => makeFlake(false));
+      flakesFront = Array.from({ length: Math.min(140, Math.round(area / 11000)) }, () => makeFlake(true));
+      buildTargets();
+    }
+
+    // ---------- aurora ----------
+    function drawAurora(t) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const bands = [
+        { y: 0.18, amp: 0.05, col: [96, 165, 250], speed: 0.00012, a: 0.13 },
+        { y: 0.26, amp: 0.06, col: [192, 132, 252], speed: 0.00009, a: 0.11 },
+        { y: 0.12, amp: 0.04, col: [255, 107, 157], speed: 0.00015, a: 0.08 },
+      ];
+      for (const b of bands) {
+        const grd = ctx.createLinearGradient(0, H * (b.y - 0.12), 0, H * (b.y + 0.12));
+        grd.addColorStop(0, `rgba(${b.col},0)`);
+        grd.addColorStop(0.5, `rgba(${b.col},${b.a})`);
+        grd.addColorStop(1, `rgba(${b.col},0)`);
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.moveTo(0, H * (b.y + 0.12));
+        for (let x = 0; x <= W; x += 24) {
+          const y = H * b.y + Math.sin(x * 0.004 + t * b.speed * 6) * H * b.amp + Math.sin(x * 0.011 - t * b.speed * 9) * H * b.amp * 0.4;
+          ctx.lineTo(x, y - H * 0.08);
+        }
+        for (let x = W; x >= 0; x -= 24) {
+          const y = H * b.y + Math.sin(x * 0.004 + t * b.speed * 6 + 0.6) * H * b.amp;
+          ctx.lineTo(x, y + H * 0.08);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // ---------- frame ----------
+    function step(t) {
+      const elapsed = t - started;
+      const wind = Math.sin(t * 0.00025) * 0.5 + Math.sin(t * 0.0007) * 0.2;
+
+      ctx.drawImage(bg, 0, 0, W, H);
+      drawAurora(t);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      // back snow
+      for (const f of flakesBack) updateDrawFlake(f, wind, t);
+
+      // the name
+      const bursting = t < burstUntil;
+      let settled = 0;
+      for (const d of dots) {
+        if (elapsed < d.delay) {
+          // still falling like snow
+          d.y += 1.2;
+          d.x += wind * 0.6;
+        } else {
+          const dx = d.tx - d.x;
+          const dy = d.ty - d.y;
+          if (!bursting) {
+            d.vx += dx * 0.012;
+            d.vy += dy * 0.012;
+          }
+          // pointer repulsion
+          const px = d.x - pointer.x;
+          const py = d.y - pointer.y;
+          const pd = px * px + py * py;
+          const R = 90;
+          if (pd < R * R) {
+            const force = (1 - Math.sqrt(pd) / R) * 2.4;
+            const len = Math.sqrt(pd) || 1;
+            d.vx += (px / len) * force;
+            d.vy += (py / len) * force;
+          }
+          d.vx *= bursting ? 0.985 : 0.86;
+          d.vy *= bursting ? 0.985 : 0.86;
+          d.x += d.vx;
+          d.y += d.vy;
+          if (Math.abs(dx) < 2 && Math.abs(dy) < 2) settled++;
+        }
+        const tw = 0.6 + 0.4 * Math.sin(t * 0.003 + d.phase);
+        const s = d.size * 7 * tw;
+        ctx.globalAlpha = 0.55 + tw * 0.45;
+        ctx.drawImage(d.sprite, d.x - s / 2, d.y - s / 2, s, s);
+      }
+      if (dots.length && settled > dots.length * 0.7) caption.classList.add('show');
+
+      // front snow
+      for (const f of flakesFront) updateDrawFlake(f, wind, t);
+
+      ctx.restore();
+      ctx.globalAlpha = 1;
+
+      if (!reduce) requestAnimationFrame(step);
+    }
+
+    function updateDrawFlake(f, wind, t) {
+      const speed = f.z * 1.25;
+      f.sway += 0.01 * f.swaySpeed;
+      // pointer stirs flakes
+      const px = f.x - pointer.x;
+      const py = f.y - pointer.y;
+      const pd = px * px + py * py;
+      if (pd < 120 * 120) {
+        const len = Math.sqrt(pd) || 1;
+        f.vx += (px / len) * 0.6 * f.z;
+        f.vy += (py / len) * 0.4 * f.z;
+      }
+      f.vx *= 0.95;
+      f.vy *= 0.95;
+      f.x += wind * f.z * 1.4 + Math.sin(f.sway) * 0.35 * f.z + f.vx;
+      f.y += speed + f.vy;
+      if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+      if (f.x > W + 10) f.x = -10;
+      if (f.x < -10) f.x = W + 10;
+      const s = (f.crystal ? 14 : 6) * f.z;
+      ctx.globalAlpha = f.crystal ? 0.85 : 0.35 + f.z * 0.45;
+      if (f.crystal) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.sway * 0.3);
+        ctx.drawImage(crystal, -s, -s, s * 2, s * 2);
+        ctx.restore();
+      } else {
+        ctx.drawImage(snowSprite, f.x - s, f.y - s, s * 2, s * 2);
+      }
+    }
+
+    // ---------- interaction ----------
+    function setPointer(e) {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    }
+    cv.addEventListener('pointermove', setPointer);
+    cv.addEventListener('pointerdown', (e) => {
+      setPointer(e);
+      // tap: scatter the name, then let it gather again
+      burstUntil = performance.now() + 900;
+      for (const d of dots) {
+        const a = Math.random() * Math.PI * 2;
+        const v = 4 + Math.random() * 9;
+        d.vx += Math.cos(a) * v;
+        d.vy += Math.sin(a) * v - 2;
+      }
+      hint.style.opacity = '0';
+    });
+    cv.addEventListener('pointerleave', () => { pointer.x = pointer.y = -9999; });
+    cv.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') pointer.x = pointer.y = -9999; });
+
+    let rt;
+    addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = setTimeout(resize, 150);
+    });
+
+    resize();
+    if (reduce) {
+      // static composition: snap the name into place
+      buildTargets().then(() => {
+        dots.forEach((d) => { d.x = d.tx; d.y = d.ty; d.delay = 0; });
+        started = -1e9;
+        step(performance.now());
+        caption.classList.add('show');
+      });
+    } else {
+      requestAnimationFrame(step);
+    }
+    setTimeout(() => (hint.style.opacity = '0'), 9000);
+  })();
+  </script>
+  <script src="/assets/music.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>قلب کلمات · A Heart Made of Words for Mahdieh</title>
+  <meta name="theme-color" content="#0a0014" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <style>
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background:
+        radial-gradient(60% 50% at 50% 48%, rgba(255, 107, 157, 0.16), transparent 70%),
+        radial-gradient(80% 60% at 20% 100%, rgba(96, 165, 250, 0.12), transparent 70%),
+        radial-gradient(70% 60% at 85% 0%, rgba(192, 132, 252, 0.16), transparent 70%),
+        #0a0014;
+    }
+    #c {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    .layer {
+      position: fixed;
+      z-index: 5;
+      pointer-events: none;
+      text-align: center;
+      inset-inline: 0;
+      padding-inline: 1rem;
+      transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+    }
+    .layer.hide {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+    #top {
+      top: calc(max(14px, env(safe-area-inset-top)) + 4.2rem);
+    }
+    #top .en {
+      display: block;
+      font-size: clamp(1.25rem, 4vw, 2.1rem);
+      color: #fff;
+      text-shadow: 0 0 22px rgba(255, 107, 157, 0.8);
+      line-height: 1.4;
+    }
+    #top .fa {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: clamp(0.95rem, 2.6vw, 1.15rem);
+      color: #e7d6ff;
+    }
+    #center {
+      transform: translateY(-50%);
+    }
+    #center.hide {
+      transform: translateY(-50%) scale(0.92);
+    }
+    #center .word {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 700;
+      direction: ltr;
+      font-size: clamp(2rem, 8vw, 4.2rem);
+      letter-spacing: 0.06em;
+      line-height: 1.15;
+      color: #fff;
+      text-shadow: 0 0 20px #ff6b9d, 0 0 50px #c084fc;
+    }
+    #center .fa {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: clamp(1rem, 3.2vw, 1.4rem);
+      font-weight: 500;
+      color: #ffd1e3;
+      text-shadow: 0 0 16px rgba(255, 107, 157, 0.8);
+    }
+    #center .name {
+      display: block;
+      font-weight: 900;
+      font-size: clamp(3.2rem, 14vw, 6.5rem);
+      line-height: 1.1;
+      filter: drop-shadow(0 0 22px rgba(255, 107, 157, 0.7));
+    }
+    #center .name + .en {
+      display: block;
+      font-size: clamp(1.1rem, 3.6vw, 1.7rem);
+      color: #fff;
+      text-shadow: 0 0 16px #c084fc;
+    }
+    .dots {
+      position: fixed;
+      z-index: 10;
+      bottom: calc(max(18px, env(safe-area-inset-bottom)) + 3rem);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      direction: ltr;
+    }
+    .dots i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      transition: width 0.5s var(--ease), background 0.5s;
+    }
+    .dots i.on {
+      width: 22px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+    }
+    .replay {
+      position: fixed;
+      z-index: 10;
+      bottom: calc(max(18px, env(safe-area-inset-bottom)) + 2.4rem);
+      left: 50%;
+      transform: translateX(-50%);
+      transition: opacity 0.8s;
+    }
+    .replay[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c" aria-label="کلمه‌هایی مثل LOVE، TRUST، FOREVER، عشق و همیشه که یک قلب می‌سازند" role="img"></canvas>
+
+  <div class="topbar">
+    <a class="pill" href="/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6" /></svg>
+      <span>بازگشت<span class="pill-label-long"> به خانه</span></span>
+    </a>
+    <a class="pill" href="/rose">
+      <span><span class="pill-label-long">بعدی: </span>رز و ما</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6" /></svg>
+    </a>
+  </div>
+
+  <div class="layer hide" id="top" aria-live="polite"></div>
+  <div class="layer hide" id="center" aria-live="polite"></div>
+
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button class="btn btn-ghost replay" id="replay" hidden>↻ دوباره ببین · <span class="en">Replay</span></button>
+  <div class="hint" id="hint">برای ادامه لمس کن · <span class="en">Tap to continue</span></div>
+
+  <script>
+  (function () {
+    const cv = document.getElementById('c');
+    const ctx = cv.getContext('2d');
+    const topEl = document.getElementById('top');
+    const centerEl = document.getElementById('center');
+    const dotsEl = document.getElementById('dots');
+    const replayBtn = document.getElementById('replay');
+    const hint = document.getElementById('hint');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const EN = ['LOVE', 'TRUST', 'FOREVER', 'ALWAYS', 'YOURS', 'CARE', 'SMILE', 'HAPPINESS', 'SOULMATE',
+      'MY PERSON', 'TOGETHER', 'BE MINE', 'ENDLESS', 'DEVOTION', 'I CHOOSE YOU', 'MISS YOU', 'HOME', 'DREAM'];
+    const FA = ['عشق', 'اعتماد', 'همیشه', 'تو', 'مهدیه', 'جانم', 'عزیزم', 'قلبم', 'تا ابد', 'دوستت دارم', 'آرامش', 'با هم'];
+    const COLORS = ['#ff6b9d', '#ff8fb6', '#ffb3cf', '#c084fc', '#d8b4fe', '#60a5fa', '#93c5fd', '#ffffff'];
+
+    const SCENES = [
+      { mode: 'float', dur: 4200, top: ['Words can be many…', 'کلمه‌ها زیادن…'] },
+      { mode: 'heart', dur: 4600, center: ['LOVE', 'عشق'] },
+      { mode: 'heart', dur: 4600, center: ['TRUST', 'اعتماد'] },
+      { mode: 'heart', dur: 4600, center: ['FOREVER', 'همیشه'] },
+      { mode: 'heart', dur: 5200, center: ['I Choose You', 'هر بار، فقط تو رو انتخاب می‌کنم'] },
+      { mode: 'explode', dur: 2800, top: ['Feelings can be endless…', 'احساس‌ها بی‌پایانن…'] },
+      { mode: 'final', dur: Infinity, top: ['…but my heart has only one name.', '…ولی قلب من فقط یک اسم داره'], final: true },
+    ];
+
+    let W = 0, H = 0, dpr = 1, S = 10, cx = 0, cy = 0;
+    let words = [];
+    let scene = -1, sceneStart = 0;
+
+    // ---------- heart geometry ----------
+    function heartXY(t) {
+      return [
+        16 * Math.pow(Math.sin(t), 3),
+        -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)),
+      ];
+    }
+    const heartPath = (() => {
+      const p = new Path2D();
+      for (let i = 0; i <= 200; i++) {
+        const [x, y] = heartXY((i / 200) * Math.PI * 2);
+        i ? p.lineTo(x, y) : p.moveTo(x, y);
+      }
+      p.closePath();
+      return p;
+    })();
+    const probe = document.createElement('canvas').getContext('2d');
+
+    function heartTargets(n) {
+      // ~60% along the outline, the rest scattered inside (keeping the centre clear for the caption)
+      const out = [];
+      const edge = Math.round(n * 0.6);
+      for (let i = 0; i < edge; i++) {
+        const [x, y] = heartXY((i / edge) * Math.PI * 2);
+        out.push({ x, y, edge: true });
+      }
+      let guard = 0;
+      while (out.length < n && guard++ < 20000) {
+        const x = Math.random() * 32 - 16;
+        const y = Math.random() * 30 - 12;
+        const ex = x / 11, ey = (y - 1) / 6;
+        if (ex * ex + ey * ey < 1) continue;
+        if (probe.isPointInPath(heartPath, x * 0.86, y * 0.86 + 0.4)) out.push({ x, y, edge: false });
+      }
+      return out;
+    }
+
+    // ---------- word sprites ----------
+    function makeSprite(text, size, color) {
+      const isFa = /[؀-ۿ]/.test(text);
+      const font = isFa ? `700 ${size}px Vazirmatn, Tahoma, sans-serif` : `700 ${size}px "Playfair Display", Georgia, serif`;
+      probe.font = font;
+      const tw = probe.measureText(text).width;
+      const pad = size * 0.8;
+      const c = document.createElement('canvas');
+      const w = Math.ceil(tw + pad * 2), h = Math.ceil(size * 1.6 + pad * 2);
+      c.width = w * dpr;
+      c.height = h * dpr;
+      const g = c.getContext('2d');
+      g.scale(dpr, dpr);
+      g.font = font;
+      g.direction = isFa ? 'rtl' : 'ltr';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.shadowColor = color;
+      g.shadowBlur = size * 0.7;
+      g.fillStyle = color;
+      g.fillText(text, w / 2, h / 2);
+      g.shadowBlur = 0;
+      g.fillText(text, w / 2, h / 2);
+      return { c, w, h };
+    }
+
+    function build() {
+      const mobile = W < 640;
+      const n = mobile ? 110 : 190;
+      const minS = mobile ? 10 : 12, maxS = mobile ? 17 : 24;
+      const keep = words;
+      words = [];
+      const pool = [...EN, ...EN, ...FA, ...FA]; // ~half Persian
+      for (let i = 0; i < n; i++) {
+        const text = i < 6 ? ['LOVE', 'TRUST', 'FOREVER', 'عشق', 'همیشه', 'مهدیه'][i] : pool[(Math.random() * pool.length) | 0];
+        const size = minS + Math.random() * (maxS - minS);
+        const color = COLORS[(Math.random() * COLORS.length) | 0];
+        const old = keep[i];
+        words.push({
+          text,
+          sp: makeSprite(text, size, color),
+          x: old ? old.x : Math.random() * W,
+          y: old ? old.y : Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.9,
+          vy: (Math.random() - 0.5) * 0.9,
+          rot: (Math.random() - 0.5) * 0.6,
+          drot: (Math.random() - 0.5) * 0.6,
+          phase: Math.random() * Math.PI * 2,
+          hx: 0, hy: 0, edge: false,
+        });
+      }
+      assignHeart();
+    }
+
+    function assignHeart() {
+      const pts = heartTargets(words.length);
+      // shuffle so the colours mix across the shape
+      for (let i = pts.length - 1; i > 0; i--) {
+        const j = (Math.random() * (i + 1)) | 0;
+        [pts[i], pts[j]] = [pts[j], pts[i]];
+      }
+      words.forEach((w, i) => {
+        const p = pts[i % pts.length];
+        w.hx = p.x; w.hy = p.y; w.edge = p.edge;
+      });
+    }
+
+    function resize() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = innerWidth;
+      H = innerHeight;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      S = Math.min((W * 0.88) / 32, (H * 0.58) / 29);
+      cx = W / 2;
+      cy = H * 0.5 - 2.5 * S;
+      centerEl.style.top = cy + 1.5 * S + 'px';
+      build();
+    }
+
+    // ---------- captions ----------
+    function setCaption(el, html) {
+      el.classList.add('hide');
+      clearTimeout(el._t);
+      if (!html) return;
+      el._t = setTimeout(() => {
+        el.innerHTML = html;
+        el.classList.remove('hide');
+      }, 450);
+    }
+
+    function go(i) {
+      if (i >= SCENES.length) return;
+      const prev = SCENES[scene];
+      scene = i;
+      sceneStart = performance.now();
+      const sc = SCENES[i];
+
+      setCaption(topEl, sc.top ? `<span class="en">${sc.top[0]}</span><span class="fa">${sc.top[1]}</span>` : '');
+      if (sc.center) {
+        setCaption(centerEl, `<span class="word">${sc.center[0]}</span><span class="fa">${sc.center[1]}</span>`);
+      } else if (sc.final) {
+        setCaption(centerEl, '');
+        setTimeout(() => {
+          if (scene !== i) return;
+          centerEl.innerHTML = '<span class="name grad-text">مهدیه</span><span class="en">Happy Birthday, my love</span>';
+          centerEl.classList.remove('hide');
+        }, 1600);
+      } else {
+        setCaption(centerEl, '');
+      }
+
+      if (sc.mode === 'heart' && prev && prev.mode === 'heart') {
+        // little ripple between words
+        words.forEach((w) => { w.vx += (w.x - cx) * 0.06; w.vy += (w.y - cy) * 0.06; });
+      }
+      if (sc.mode === 'explode') {
+        words.forEach((w) => {
+          const a = Math.atan2(w.y - cy, w.x - cx) + (Math.random() - 0.5) * 0.8;
+          const v = 6 + Math.random() * 10;
+          w.vx = Math.cos(a) * v;
+          w.vy = Math.sin(a) * v;
+          w.drot = (Math.random() - 0.5) * 6;
+        });
+      }
+      if (sc.mode === 'final') assignHeart();
+
+      replayBtn.hidden = !sc.final;
+      hint.style.opacity = sc.final ? '0' : '1';
+      dotsEl.style.opacity = sc.final ? '0' : '1';
+      dotsEl.innerHTML = SCENES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
+    }
+
+    // heartbeat curve: two quick pulses per beat
+    function beat(t) {
+      const p = (t % 1100) / 1100;
+      const pulse = (c, w) => Math.exp(-Math.pow((p - c) / w, 2));
+      return pulse(0.08, 0.05) + pulse(0.28, 0.06) * 0.7;
+    }
+
+    function frame(now) {
+      const sc = SCENES[scene];
+      const age = now - sceneStart;
+      if (age > sc.dur) go(scene + 1);
+
+      ctx.clearRect(0, 0, W, H);
+      const inHeart = sc.mode === 'heart' || (sc.mode === 'final' && age > 400);
+      const scale = S * (1 + (inHeart ? beat(now) * 0.05 : 0));
+
+      // soft heart glow behind the words
+      if (inHeart) {
+        const g = ctx.createRadialGradient(cx, cy + 2 * S, 0, cx, cy + 2 * S, 20 * S);
+        g.addColorStop(0, `rgba(255,107,157,${0.16 + beat(now) * 0.1})`);
+        g.addColorStop(1, 'rgba(255,107,157,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      for (const w of words) {
+        if (inHeart) {
+          const tx = cx + w.hx * scale;
+          const ty = cy + w.hy * scale;
+          w.vx = (w.vx + (tx - w.x) * 0.02) * 0.84;
+          w.vy = (w.vy + (ty - w.y) * 0.02) * 0.84;
+          w.rot *= 0.9;
+        } else if (sc.mode === 'explode') {
+          w.vx *= 0.965;
+          w.vy *= 0.965;
+          w.rot += w.drot * 0.01;
+          w.drot *= 0.97;
+        } else {
+          // gentle floating
+          w.vx += Math.sin(now * 0.0004 + w.phase) * 0.004;
+          w.vy += Math.cos(now * 0.0005 + w.phase) * 0.004;
+          w.vx = Math.max(-1, Math.min(1, w.vx));
+          w.vy = Math.max(-1, Math.min(1, w.vy));
+          w.rot += Math.sin(now * 0.001 + w.phase) * 0.002;
+        }
+        w.x += w.vx;
+        w.y += w.vy;
+        if (!inHeart && sc.mode !== 'explode') {
+          if (w.x < -60) w.x = W + 60;
+          if (w.x > W + 60) w.x = -60;
+          if (w.y < -40) w.y = H + 40;
+          if (w.y > H + 40) w.y = -40;
+        }
+
+        const alpha = inHeart ? (w.edge ? 1 : 0.6) : 0.55 + 0.35 * Math.sin(now * 0.0015 + w.phase);
+        ctx.globalAlpha = Math.max(0.15, alpha);
+        ctx.save();
+        ctx.translate(w.x, w.y);
+        ctx.rotate(w.rot);
+        ctx.drawImage(w.sp.c, -w.sp.w / 2, -w.sp.h / 2, w.sp.w, w.sp.h);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    }
+
+    cv.addEventListener('click', () => {
+      if (scene < SCENES.length - 1) go(scene + 1);
+    });
+    replayBtn.addEventListener('click', () => {
+      words.forEach((w) => {
+        w.vx = (Math.random() - 0.5) * 0.9;
+        w.vy = (Math.random() - 0.5) * 0.9;
+        w.drot = (Math.random() - 0.5) * 0.6;
+      });
+      go(0);
+    });
+
+    let rt;
+    addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = setTimeout(resize, 150);
+    });
+
+    Promise.all([
+      document.fonts.load('700 20px Vazirmatn', 'عشق'),
+      document.fonts.load('700 20px "Playfair Display"', 'LOVE'),
+    ]).catch(() => {}).finally(() => {
+      resize();
+      if (reduce) {
+        SCENES.forEach((s) => { if (s.dur !== Infinity) s.dur = s.dur * 1.4; });
+      }
+      go(0);
+      requestAnimationFrame(frame);
+    });
+  })();
+  </script>
+  <script src="/assets/music.js" defer></script>
+</body>
+</html>
