@@ -1,21 +1,43 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><head>
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
   <title>تولدت مبارک مهدیه · Happy Birthday Mahdieh</title>
   <meta name="description" content="یک شب پر از ستاره برای مهدیه — تولدت مبارک، Happy Birthday." />
   <meta name="theme-color" content="#0b0726" />
+
   <meta property="og:title" content="تولدت مبارک مهدیه 💗" />
   <meta property="og:description" content="A night full of stars, made for Mahdieh." />
-  <meta property="og:image" content="/.netlify/images?url=/img/couple.jpg&w=1200&fm=jpg" />
+  <meta property="og:image" content="/.netlify/images?url=/Img/couple.jpg&w=1200&fm=jpg" />
+
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet" />
-  <link rel="preload" as="image" href="/.netlify/images?url=/img/couple.jpg&w=720&fm=webp" imagesrcset="/.netlify/images?url=/img/couple.jpg&w=480&fm=webp 480w, /.netlify/images?url=/img/couple.jpg&w=720&fm=webp 720w, /.netlify/images?url=/img/couple.jpg&w=1000&fm=webp 1000w" imagesizes="(min-width: 960px) 460px, 86vw" />
-  <link rel="stylesheet" href="/assets/style.css" />
-  <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
+
+  <link rel="preload" as="image"
+    href="/.netlify/images?url=/Img/couple.jpg&w=720&fm=webp"
+    imagesrcset="/.netlify/images?url=/Img/couple.jpg&w=480&fm=webp 480w, /.netlify/images?url=/Img/couple.jpg&w=720&fm=webp 720w, /.netlify/images?url=/Img/couple.jpg&w=1000&fm=webp 1000w"
+    imagesizes="(min-width: 960px) 460px, 86vw" />
+
+  <link rel="stylesheet" href="/Assets/Style.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <noscript>
+    <style>
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    </style>
+  </noscript>
+
   <style>
     /* ---------- Layout ---------- */
     .wrap {
@@ -32,12 +54,14 @@
       text-align: center;
       margin-bottom: clamp(2.5rem, 6vw, 4rem);
     }
+
     .section-head h2 {
       font-weight: 800;
       font-size: clamp(2rem, 5.5vw, 3.4rem);
       line-height: 1.3;
       margin-top: 0.9rem;
     }
+
     .section-head .en {
       display: block;
       margin-top: 0.4rem;
@@ -54,11 +78,13 @@
       z-index: 5;
       padding-top: max(1.2rem, env(safe-area-inset-top));
     }
+
     .nav .wrap {
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
+
     .brand {
       font-family: var(--font-display);
       font-style: italic;
@@ -67,13 +93,16 @@
       direction: ltr;
       letter-spacing: 0.02em;
     }
+
     .brand b {
       font-weight: 600;
     }
+
     .nav-links {
       display: flex;
       gap: 0.4rem;
     }
+
     .nav-links a {
       text-decoration: none;
       font-size: 0.9rem;
@@ -82,6 +111,7 @@
       border-radius: 999px;
       transition: color 0.3s, background 0.3s;
     }
+
     .nav-links a:hover {
       color: #fff;
       background: rgba(255, 255, 255, 0.07);
@@ -95,6 +125,7 @@
       padding-top: clamp(6rem, 12vw, 7rem);
       padding-bottom: clamp(4rem, 8vw, 6rem);
     }
+
     .hero-grid {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
@@ -105,6 +136,7 @@
     .hero-copy {
       text-align: center;
     }
+
     .hero-name {
       font-weight: 900;
       font-size: clamp(5.2rem, 17vw, 11.5rem);
@@ -113,6 +145,7 @@
       letter-spacing: -0.01em;
       filter: drop-shadow(0 10px 40px rgba(255, 107, 157, 0.35));
     }
+
     .hero-latin {
       font-family: var(--font-display);
       font-size: clamp(0.85rem, 2vw, 1rem);
@@ -123,6 +156,7 @@
       margin-top: 0.4rem;
       padding-inline-start: 0.7em;
     }
+
     .hero-wish {
       margin-top: 1.6rem;
       display: flex;
@@ -130,23 +164,27 @@
       align-items: center;
       gap: 0.1rem;
     }
+
     .hero-wish .fa {
       font-weight: 700;
       font-size: clamp(1.9rem, 5vw, 2.9rem);
       color: #fff;
       text-shadow: 0 0 28px rgba(192, 132, 252, 0.55);
     }
+
     .hero-wish .sep {
       color: var(--pink-soft);
       opacity: 0.6;
       font-size: 1.1rem;
       line-height: 1;
     }
+
     .hero-wish .en {
       font-size: clamp(1.9rem, 5.2vw, 3rem);
       font-weight: 500;
       line-height: 1.3;
     }
+
     .hero-cta {
       margin-top: 2.4rem;
       display: flex;
@@ -163,11 +201,12 @@
       aspect-ratio: 1;
       animation: float 7s ease-in-out infinite;
     }
+
     @keyframes float {
       50% { transform: translateY(-12px); }
     }
+
     .frame::before {
-      /* spinning luminous ring */
       content: '';
       position: absolute;
       inset: -3px;
@@ -176,6 +215,7 @@
       animation: spin 6s linear infinite;
       z-index: 0;
     }
+
     .frame::after {
       content: '';
       position: absolute;
@@ -185,14 +225,17 @@
       filter: blur(30px);
       z-index: -1;
     }
+
     @property --angle {
       syntax: '<angle>';
       initial-value: 0deg;
       inherits: false;
     }
+
     @keyframes spin {
       to { --angle: 360deg; }
     }
+
     .frame-inner {
       position: absolute;
       inset: 0;
@@ -201,12 +244,14 @@
       background: rgba(10, 6, 30, 0.85);
       z-index: 1;
     }
+
     .frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       border-radius: 28px;
     }
+
     .frame .orn {
       position: absolute;
       z-index: 2;
@@ -216,12 +261,15 @@
       font-size: 1.5rem;
       line-height: 1;
     }
+
     .orn.o1 { top: -18px; right: 12%; }
     .orn.o2 { bottom: 14%; left: -16px; animation-delay: -1s; font-size: 1.1rem; }
     .orn.o3 { top: 30%; right: -14px; animation-delay: -2s; font-size: 0.9rem; }
+
     @keyframes twinkle {
       50% { opacity: 0.3; transform: scale(0.7) rotate(20deg); }
     }
+
     .badge {
       position: absolute;
       z-index: 3;
@@ -241,14 +289,17 @@
       white-space: nowrap;
       box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.6);
     }
+
     .badge .en {
       color: var(--pink-soft);
     }
+
     .badge .heart {
       color: var(--pink);
       animation: beat 1.4s ease-in-out infinite;
       display: inline-block;
     }
+
     @keyframes beat {
       0%, 100% { transform: scale(1); }
       15% { transform: scale(1.3); }
@@ -266,6 +317,7 @@
       border: 1.5px solid rgba(255, 255, 255, 0.3);
       border-radius: 14px;
     }
+
     .scroll-cue::after {
       content: '';
       position: absolute;
@@ -278,6 +330,7 @@
       background: var(--pink-soft);
       animation: cue 2s ease-in-out infinite;
     }
+
     @keyframes cue {
       0% { opacity: 0; transform: translateY(0); }
       40% { opacity: 1; }
@@ -299,8 +352,8 @@
       -webkit-backdrop-filter: blur(18px);
       box-shadow: 0 40px 100px -40px rgba(192, 132, 252, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
+
     .letter::before {
-      /* thin gradient hairline */
       content: '';
       position: absolute;
       inset: 0;
@@ -312,6 +365,7 @@
       mask-composite: exclude;
       pointer-events: none;
     }
+
     .seal {
       position: absolute;
       top: -34px;
@@ -327,25 +381,30 @@
       box-shadow: 0 10px 30px -6px rgba(255, 107, 157, 0.8), inset 0 -4px 10px rgba(0, 0, 0, 0.25), inset 0 3px 6px rgba(255, 255, 255, 0.4);
       border: 3px solid rgba(255, 255, 255, 0.15);
     }
+
     .letter .greet {
       font-weight: 700;
       font-size: clamp(1.35rem, 3.4vw, 1.7rem);
       margin-bottom: 1.4rem;
       color: #fff;
     }
+
     .letter p {
       font-size: clamp(1.05rem, 2.5vw, 1.22rem);
       font-weight: 300;
       line-height: 2.2;
       color: #efe4ff;
     }
+
     .letter p + p {
       margin-top: 1.1rem;
     }
+
     .letter strong {
       font-weight: 600;
       color: var(--pink-soft);
     }
+
     .letter .quote {
       margin-top: 2.2rem;
       text-align: center;
@@ -353,6 +412,7 @@
       line-height: 1.5;
       color: var(--blue-soft);
     }
+
     .signature {
       margin-top: 2rem;
       display: flex;
@@ -360,14 +420,17 @@
       align-items: flex-end;
       text-align: left;
     }
+
     .signature .fa {
       font-weight: 500;
       color: var(--muted);
     }
+
     .signature .en {
       font-size: 1.6rem;
       line-height: 1.4;
     }
+
     .vows {
       margin-top: 2.4rem;
       display: flex;
@@ -375,6 +438,7 @@
       gap: 0.6rem;
       justify-content: center;
     }
+
     .vows span {
       padding: 0.45rem 1.1rem;
       border-radius: 999px;
@@ -383,6 +447,7 @@
       background: rgba(255, 255, 255, 0.04);
       color: #fff;
     }
+
     .vows span .en {
       color: var(--pink-soft);
       letter-spacing: 0.08em;
@@ -396,6 +461,7 @@
       grid-template-columns: repeat(3, 1fr);
       gap: clamp(1rem, 2.4vw, 1.6rem);
     }
+
     .card {
       --accent: var(--pink);
       position: relative;
@@ -409,11 +475,13 @@
       transition: transform 0.6s var(--ease), border-color 0.4s, box-shadow 0.6s var(--ease);
       isolation: isolate;
     }
+
     .card:hover {
       transform: translateY(-8px);
       border-color: color-mix(in srgb, var(--accent) 55%, transparent);
       box-shadow: 0 30px 70px -30px var(--accent);
     }
+
     .card.snow { --accent: var(--blue); }
     .card.hearts { --accent: var(--pink); }
     .card.rose { --accent: var(--purple); }
@@ -423,6 +491,7 @@
       aspect-ratio: 4 / 3.3;
       overflow: hidden;
     }
+
     .card-body {
       padding: 1.4rem 1.5rem 1.6rem;
       display: flex;
@@ -430,6 +499,7 @@
       gap: 0.35rem;
       flex: 1;
     }
+
     .card-num {
       font-family: var(--font-display);
       font-style: italic;
@@ -438,11 +508,13 @@
       direction: ltr;
       text-align: right;
     }
+
     .card h3 {
       font-weight: 800;
       font-size: 1.45rem;
       line-height: 1.4;
     }
+
     .card .en-sub {
       font-family: var(--font-display);
       font-style: italic;
@@ -451,6 +523,7 @@
       color: var(--muted);
       font-size: 1rem;
     }
+
     .card p {
       margin-top: 0.4rem;
       color: #d9cdf2;
@@ -458,6 +531,7 @@
       font-size: 0.98rem;
       line-height: 1.9;
     }
+
     .card-go {
       margin-top: auto;
       padding-top: 1.1rem;
@@ -468,6 +542,7 @@
       color: #fff;
       font-size: 0.95rem;
     }
+
     .card-go i {
       font-style: normal;
       display: inline-grid;
@@ -479,6 +554,7 @@
       color: #0a0620;
       transition: transform 0.4s var(--ease);
     }
+
     .card:hover .card-go i {
       transform: translateX(-5px);
     }
@@ -489,6 +565,7 @@
         radial-gradient(circle at 72% 26%, rgba(255, 220, 240, 0.95) 0 22px, rgba(255, 179, 207, 0.3) 24px, transparent 70px),
         linear-gradient(180deg, #0b1640 0%, #1d1658 60%, #2a2470 100%);
     }
+
     .pv-snow .hill {
       position: absolute;
       inset-inline: -10%;
@@ -498,12 +575,14 @@
       background: linear-gradient(180deg, #dbe8ff, #8fb2f0);
       box-shadow: 0 -10px 40px rgba(185, 216, 255, 0.35);
     }
+
     .pv-snow .hill.back {
       bottom: -30%;
       inset-inline: 30% -30%;
       background: linear-gradient(180deg, #a7c2f5, #5d7fcf);
       opacity: 0.8;
     }
+
     .pv-snow .flakes {
       position: absolute;
       inset: -20% 0 0;
@@ -519,19 +598,24 @@
       animation: snowfall 8s linear infinite;
       opacity: 0.9;
     }
+
     .pv-snow .flakes.f2 {
       background-size: 230px 230px;
       animation-duration: 14s;
       opacity: 0.5;
       filter: blur(1px);
     }
+
     @keyframes snowfall {
       to { background-position: 30px 160px; }
     }
+
     .pv-snow .flakes.f2 { animation-name: snowfall2; }
+
     @keyframes snowfall2 {
       to { background-position: -40px 230px; }
     }
+
     .pv-snow .name {
       position: absolute;
       inset: 0;
@@ -550,6 +634,7 @@
       display: grid;
       place-items: center;
     }
+
     .pv-hearts svg {
       width: 70%;
       height: auto;
@@ -557,12 +642,14 @@
       filter: drop-shadow(0 0 14px rgba(255, 107, 157, 0.7));
       overflow: visible;
     }
+
     .pv-hearts text {
       font-family: var(--font-display);
       font-weight: 700;
       font-size: 7.4px;
       letter-spacing: 1.2px;
     }
+
     .pv-hearts .word {
       position: absolute;
       font-family: var(--font-display);
@@ -574,9 +661,11 @@
       animation: rise 6s ease-in-out infinite;
       direction: ltr;
     }
+
     .pv-hearts .word:nth-of-type(1) { left: 10%; top: 70%; }
     .pv-hearts .word:nth-of-type(2) { right: 10%; top: 65%; animation-delay: -2s; color: var(--blue-soft); }
     .pv-hearts .word:nth-of-type(3) { left: 40%; top: 85%; animation-delay: -4s; color: #e6d2ff; }
+
     @keyframes rise {
       0% { opacity: 0; transform: translateY(10px); }
       30%, 60% { opacity: 1; }
@@ -587,6 +676,7 @@
     .pv-rose {
       background: radial-gradient(circle at 50% 40%, #1c0d36, #05050f 75%);
     }
+
     .pv-rose img {
       position: absolute;
       inset: 0;
@@ -598,9 +688,11 @@
       mix-blend-mode: screen;
       transition: transform 1.2s var(--ease);
     }
+
     .card:hover .pv-rose img {
       transform: scale(1.45);
     }
+
     .pv-rose .line {
       position: absolute;
       top: 10%;
@@ -631,14 +723,17 @@
       -webkit-backdrop-filter: blur(10px);
       transition: border-color 0.3s, background 0.3s;
     }
+
     .hero-count:hover {
       border-color: rgba(255, 179, 207, 0.55);
       background: rgba(255, 107, 157, 0.1);
     }
+
     .hero-count b {
       font-weight: 800;
       color: var(--pink-soft);
     }
+
     .hero-count .dot {
       width: 7px;
       height: 7px;
@@ -664,6 +759,7 @@
       -webkit-backdrop-filter: blur(18px);
       box-shadow: 0 40px 100px -45px rgba(96, 165, 250, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
+
     .cd::before {
       content: '';
       position: absolute;
@@ -676,11 +772,13 @@
       mask-composite: exclude;
       pointer-events: none;
     }
+
     .cd-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: clamp(0.5rem, 2vw, 1.2rem);
     }
+
     .cd-unit {
       position: relative;
       padding: clamp(1rem, 3vw, 1.6rem) 0.3rem clamp(0.8rem, 2.4vw, 1.2rem);
@@ -689,8 +787,8 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
       overflow: hidden;
     }
+
     .cd-unit::after {
-      /* a hairline across the middle, like a flip clock */
       content: '';
       position: absolute;
       inset-inline: 12%;
@@ -698,6 +796,7 @@
       height: 1px;
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
     }
+
     .cd-num {
       display: block;
       font-weight: 800;
@@ -710,13 +809,16 @@
       -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 6px 22px rgba(255, 107, 157, 0.35));
     }
+
     .cd-unit.tick .cd-num {
       animation: tick 0.6s var(--ease);
     }
+
     @keyframes tick {
       0% { opacity: 0.2; transform: translateY(-10px); }
       100% { opacity: 1; transform: none; }
     }
+
     .cd-unit .fa {
       display: block;
       margin-top: 0.35rem;
@@ -724,12 +826,14 @@
       font-size: clamp(0.85rem, 2.4vw, 1rem);
       color: #fff;
     }
+
     .cd-unit .en {
       display: block;
       font-size: clamp(0.72rem, 1.9vw, 0.85rem);
       color: var(--blue-soft);
       opacity: 0.85;
     }
+
     .cd-unit.days {
       border-color: rgba(255, 179, 207, 0.28);
       box-shadow: inset 0 0 40px -18px rgba(255, 107, 157, 0.6);
@@ -742,6 +846,7 @@
       gap: 0.6rem;
       justify-content: center;
     }
+
     .cd-meta span.chip {
       display: inline-flex;
       align-items: center;
@@ -752,6 +857,7 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.04);
     }
+
     .cd-meta .chip .en { color: var(--pink-soft); }
     .cd-meta .chip b { color: var(--pink-soft); font-weight: 800; }
 
@@ -759,6 +865,7 @@
       margin: 1.8rem auto 0;
       max-width: 520px;
     }
+
     .cd-bar {
       position: relative;
       height: 6px;
@@ -766,6 +873,7 @@
       background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
     }
+
     .cd-bar i {
       position: absolute;
       inset-block: 0;
@@ -776,11 +884,13 @@
       box-shadow: 0 0 14px rgba(255, 107, 157, 0.7);
       transition: width 1s var(--ease);
     }
+
     .cd-progress p {
       margin-top: 0.6rem;
       font-size: 0.88rem;
       color: var(--muted);
     }
+
     .cd-born {
       margin-top: 1.4rem;
       font-size: 0.88rem;
@@ -792,23 +902,28 @@
       display: none;
       padding: 0.5rem 0 0.2rem;
     }
+
     .cd-today .big {
       display: block;
       font-weight: 900;
       font-size: clamp(2.2rem, 8vw, 4rem);
       line-height: 1.3;
     }
+
     .cd-today .en {
       display: block;
       margin-top: 0.4rem;
       font-size: clamp(1.3rem, 4vw, 2rem);
       color: var(--pink-soft);
     }
+
     .cd.is-today .cd-today { display: block; }
+
     .cd.is-today .cd-grid,
     .cd.is-today .cd-progress { display: none; }
 
     #countdown { padding-top: clamp(1rem, 4vw, 3rem); }
+
     .hero-cta .btn.is-playing {
       border-color: rgba(255, 179, 207, 0.6);
       box-shadow: 0 10px 30px -12px rgba(255, 107, 157, 0.7);
@@ -820,15 +935,18 @@
       padding: 3rem 1rem max(3rem, env(safe-area-inset-bottom));
       color: var(--muted);
     }
+
     footer .big-heart {
       font-size: 2rem;
       display: inline-block;
       animation: beat 1.5s ease-in-out infinite;
       filter: drop-shadow(0 0 14px rgba(255, 107, 157, 0.8));
     }
+
     footer p {
       margin-top: 0.6rem;
     }
+
     footer .en {
       display: block;
       color: var(--pink-soft);
@@ -842,10 +960,12 @@
       transition: opacity 1.1s var(--ease), transform 1.1s var(--ease);
       transition-delay: var(--d, 0s);
     }
+
     .reveal.in {
       opacity: 1;
       transform: none;
     }
+
     .hero .reveal {
       transition-duration: 1.4s;
     }
@@ -855,50 +975,65 @@
       .hero-grid {
         grid-template-columns: 1fr;
       }
+
       .hero-visual {
         order: -1;
       }
+
       .hero {
         padding-top: 6rem;
       }
+
       .scroll-cue {
         display: none;
       }
+
       .cards {
         grid-template-columns: 1fr;
         max-width: 520px;
         margin-inline: auto;
       }
     }
+
     @media (max-width: 560px) {
       .nav-links {
         display: none;
       }
+
       .hero-cta .btn {
         flex: 1 1 100%;
       }
+
       .signature {
         align-items: center;
         text-align: center;
       }
+
       .cd-grid {
         gap: 0.4rem;
       }
+
       .cd-unit {
         border-radius: 16px;
       }
+
       .music-fab .mb-label {
         display: none;
       }
+
       .music-fab {
         padding: 0.4rem;
       }
     }
+
     @media (min-width: 961px) and (max-width: 1100px) {
-      .cards { grid-template-columns: repeat(3, 1fr); }
+      .cards {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
   </style>
 </head>
+
 <body>
   <div class="sky" aria-hidden="true"></div>
   <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -907,6 +1042,7 @@
   <header class="nav">
     <div class="wrap">
       <a class="brand" href="/"><b>M</b>ahdieh <span class="grad-text">♥</span></a>
+
       <nav class="nav-links" aria-label="بخش‌ها">
         <a href="#countdown">شمارش معکوس</a>
         <a href="#message">پیام عاشقانه</a>
@@ -919,9 +1055,16 @@
     <!-- ================= HERO ================= -->
     <section class="hero" id="top">
       <div class="wrap hero-grid">
+
         <div class="hero-copy">
-          <span class="eyebrow reveal" style="--d: .1s"><span class="en">A night made for you</span></span>
-          <h1 class="hero-name reveal" style="--d: .25s"><span class="grad-text">مهدیه</span></h1>
+          <span class="eyebrow reveal" style="--d: .1s">
+            <span class="en">A night made for you</span>
+          </span>
+
+          <h1 class="hero-name reveal" style="--d: .25s">
+            <span class="grad-text">مهدیه</span>
+          </h1>
+
           <div class="hero-latin reveal" style="--d: .4s">Mahdieh</div>
 
           <div class="hero-wish reveal" style="--d: .55s">
@@ -938,7 +1081,11 @@
           <div class="hero-cta reveal" style="--d: .75s">
             <a class="btn" href="#message">💌 خواندن پیام عاشقانه</a>
             <a class="btn btn-ghost" href="#surprises">✨ سورپرایزهای تو</a>
-            <button class="btn btn-ghost" type="button" data-music-toggle aria-pressed="false">🎵 <span class="ml" data-play="پخش آهنگ ما" data-pause="توقف آهنگ">پخش آهنگ ما</span></button>
+
+            <button class="btn btn-ghost" type="button" data-music-toggle aria-pressed="false">
+              🎵
+              <span class="ml" data-play="پخش آهنگ ما" data-pause="توقف آهنگ">پخش آهنگ ما</span>
+            </button>
           </div>
         </div>
 
@@ -946,16 +1093,20 @@
           <figure class="frame">
             <div class="frame-inner">
               <img
-                src="/.netlify/images?url=/img/couple.jpg&w=720&fm=webp"
-                srcset="/.netlify/images?url=/img/couple.jpg&w=480&fm=webp 480w, /.netlify/images?url=/img/couple.jpg&w=720&fm=webp 720w, /.netlify/images?url=/img/couple.jpg&w=1000&fm=webp 1000w"
+                src="/.netlify/images?url=/Img/couple.jpg&w=720&fm=webp"
+                srcset="/.netlify/images?url=/Img/couple.jpg&w=480&fm=webp 480w, /.netlify/images?url=/Img/couple.jpg&w=720&fm=webp 720w, /.netlify/images?url=/Img/couple.jpg&w=1000&fm=webp 1000w"
                 sizes="(min-width: 960px) 460px, 86vw"
-                width="720" height="720"
+                width="720"
+                height="720"
                 alt="عکس دونفره‌ی ما — تولدت مبارک مهدیه"
-                fetchpriority="high" />
+                fetchpriority="high"
+              />
             </div>
+
             <span class="orn o1" aria-hidden="true">✦</span>
             <span class="orn o2" aria-hidden="true">✧</span>
             <span class="orn o3" aria-hidden="true">✦</span>
+
             <figcaption class="badge">
               <span>من و تو</span>
               <span class="heart" aria-hidden="true">♥</span>
@@ -963,25 +1114,52 @@
             </figcaption>
           </figure>
         </div>
+
       </div>
+
       <a class="scroll-cue" href="#message" aria-label="ادامه"></a>
     </section>
 
     <!-- ================= COUNTDOWN ================= -->
     <section id="countdown">
       <div class="wrap">
+
         <div class="section-head reveal">
-          <span class="eyebrow"><span class="en">Counting down to you</span></span>
+          <span class="eyebrow">
+            <span class="en">Counting down to you</span>
+          </span>
+
           <h2>تا تولد بعدی‌ات</h2>
+
           <span class="en">Every second brings me closer to your day</span>
         </div>
 
         <div class="cd reveal" id="cd" style="--d: .1s">
+
           <div class="cd-grid" role="timer" aria-label="شمارش معکوس تا تولد مهدیه">
-            <div class="cd-unit days"><span class="cd-num" data-u="d">۰۰</span><span class="fa">روز</span><span class="en">Days</span></div>
-            <div class="cd-unit"><span class="cd-num" data-u="h">۰۰</span><span class="fa">ساعت</span><span class="en">Hours</span></div>
-            <div class="cd-unit"><span class="cd-num" data-u="m">۰۰</span><span class="fa">دقیقه</span><span class="en">Minutes</span></div>
-            <div class="cd-unit"><span class="cd-num" data-u="s">۰۰</span><span class="fa">ثانیه</span><span class="en">Seconds</span></div>
+            <div class="cd-unit days">
+              <span class="cd-num" data-u="d">۰۰</span>
+              <span class="fa">روز</span>
+              <span class="en">Days</span>
+            </div>
+
+            <div class="cd-unit">
+              <span class="cd-num" data-u="h">۰۰</span>
+              <span class="fa">ساعت</span>
+              <span class="en">Hours</span>
+            </div>
+
+            <div class="cd-unit">
+              <span class="cd-num" data-u="m">۰۰</span>
+              <span class="fa">دقیقه</span>
+              <span class="en">Minutes</span>
+            </div>
+
+            <div class="cd-unit">
+              <span class="cd-num" data-u="s">۰۰</span>
+              <span class="fa">ثانیه</span>
+              <span class="en">Seconds</span>
+            </div>
           </div>
 
           <div class="cd-today" aria-live="polite">
@@ -990,16 +1168,36 @@
           </div>
 
           <div class="cd-meta">
-            <span class="chip">🗓️ <span data-cd-jalali>۱۵ دی</span> · <span class="en" data-cd-greg>5 January</span></span>
-            <span class="chip">✨ جشنِ <b data-cd-age>۱۷</b> سالگی</span>
+            <span class="chip">
+              🗓️
+              <span data-cd-jalali>۱۵ دی</span>
+              ·
+              <span class="en" data-cd-greg>5 January</span>
+            </span>
+
+            <span class="chip">
+              ✨ جشنِ
+              <b data-cd-age>۱۷</b>
+              سالگی
+            </span>
           </div>
 
           <div class="cd-progress">
-            <div class="cd-bar"><i id="cdBar"></i></div>
-            <p><span data-cd-pct>۰</span>٪ از راهِ امسال تا تولدت رو اومدیم</p>
+            <div class="cd-bar">
+              <i id="cdBar"></i>
+            </div>
+
+            <p>
+              <span data-cd-pct>۰</span>
+              ٪ از راهِ امسال تا تولدت رو اومدیم
+            </p>
           </div>
 
-          <p class="cd-born">متولد ۱۵ دی ۱۳۸۸ · <span class="en">born 5 January 2010</span></p>
+          <p class="cd-born">
+            متولد ۱۵ دی ۱۳۸۸ ·
+            <span class="en">born 5 January 2010</span>
+          </p>
+
         </div>
       </div>
     </section>
@@ -1007,21 +1205,55 @@
     <!-- ================= LOVE LETTER ================= -->
     <section id="message">
       <div class="wrap">
+
         <div class="section-head reveal">
-          <span class="eyebrow"><span class="en">A letter for you</span></span>
+          <span class="eyebrow">
+            <span class="en">A letter for you</span>
+          </span>
+
           <h2>پیام عاشقانه</h2>
         </div>
 
         <article class="letter reveal" style="--d: .1s">
           <div class="seal" aria-hidden="true">💗</div>
-          <p class="greet">مهدیه‌ی عزیزم،</p>
-          <p>امروز روزیه که دنیا یه ستاره‌ی تازه پیدا کرد؛ ستاره‌ای که حالا هر شب، <strong>توی آسمون من</strong> می‌درخشه.</p>
-          <p>تو آرامشِ روزهای شلوغ منی، خنده‌ی بی‌دلیلِ لحظه‌هام، و جوابِ همه‌ی دعاهایی که هیچ‌وقت بلند نگفتم.</p>
-          <p>کنار تو یاد گرفتم عشق یعنی <strong>بودن</strong>؛ یعنی دستی که هیچ‌وقت ول نمی‌شه، حتی وقتی دنیا سخت می‌گیره.</p>
-          <p>آرزو می‌کنم سال جدیدت پر از نور باشه، پر از رؤیاهایی که یکی‌یکی رنگ واقعیت می‌گیرن، و پر از لحظه‌هایی که با هم می‌سازیمشون.</p>
-          <p>تولدت مبارک، <strong>همه‌ی دنیای من</strong> ✨</p>
 
-          <p class="quote en">“You are my today<br />and all of my tomorrows.”</p>
+          <p class="greet">مهدیه‌ی عزیزم،</p>
+
+          <p>
+            امروز روزیه که دنیا یه ستاره‌ی تازه پیدا کرد؛
+            ستاره‌ای که حالا هر شب،
+            <strong>توی آسمون من</strong>
+            می‌درخشه.
+          </p>
+
+          <p>
+            تو آرامشِ روزهای شلوغ منی،
+            خنده‌ی بی‌دلیلِ لحظه‌هام،
+            و جوابِ همه‌ی دعاهایی که هیچ‌وقت بلند نگفتم.
+          </p>
+
+          <p>
+            کنار تو یاد گرفتم عشق یعنی
+            <strong>بودن</strong>؛
+            یعنی دستی که هیچ‌وقت ول نمی‌شه،
+            حتی وقتی دنیا سخت می‌گیره.
+          </p>
+
+          <p>
+            آرزو می‌کنم سال جدیدت پر از نور باشه،
+            پر از رؤیاهایی که یکی‌یکی رنگ واقعیت می‌گیرن،
+            و پر از لحظه‌هایی که با هم می‌سازیمشون.
+          </p>
+
+          <p>
+            تولدت مبارک،
+            <strong>همه‌ی دنیای من</strong> ✨
+          </p>
+
+          <p class="quote en">
+            “You are my today<br />
+            and all of my tomorrows.”
+          </p>
 
           <div class="divider" aria-hidden="true"></div>
 
@@ -1036,19 +1268,27 @@
             <span>همیشه<span class="en">FOREVER</span></span>
           </div>
         </article>
+
       </div>
     </section>
 
     <!-- ================= SURPRISES ================= -->
     <section id="surprises">
       <div class="wrap">
+
         <div class="section-head reveal">
-          <span class="eyebrow"><span class="en">Three little surprises</span></span>
+          <span class="eyebrow">
+            <span class="en">Three little surprises</span>
+          </span>
+
           <h2>سه سورپرایز برای تو</h2>
+
           <span class="en">Tap one and let the night unfold</span>
         </div>
 
         <div class="cards">
+
+          <!-- Surprise 1 -->
           <a class="card snow reveal" href="/snow" style="--d: .05s">
             <div class="preview pv-snow" aria-hidden="true">
               <div class="flakes f2"></div>
@@ -1057,17 +1297,28 @@
               <div class="name">مهدیه</div>
               <div class="flakes"></div>
             </div>
+
             <div class="card-body">
               <span class="card-num">No. 01</span>
               <h3>صحنه‌ی زمستانی جادویی</h3>
               <span class="en-sub">Winter Magic</span>
-              <p>برف و ذرات نورانی که آروم می‌بارن و اسمت رو روی آسمونِ زمستون می‌نویسن.</p>
-              <span class="card-go">ورود به زمستان <i>←</i></span>
+
+              <p>
+                برف و ذرات نورانی که آروم می‌بارن
+                و اسمت رو روی آسمونِ زمستون می‌نویسن.
+              </p>
+
+              <span class="card-go">
+                ورود به زمستان
+                <i>←</i>
+              </span>
             </div>
           </a>
 
+          <!-- Surprise 2 -->
           <a class="card hearts reveal" href="/hearts" style="--d: .15s">
             <div class="preview pv-hearts" aria-hidden="true">
+
               <svg viewBox="0 0 100 92">
                 <defs>
                   <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
@@ -1075,38 +1326,79 @@
                     <stop offset=".5" stop-color="#c084fc" />
                     <stop offset="1" stop-color="#60a5fa" />
                   </linearGradient>
-                  <path id="hp" d="M50 86 C20 64 4 48 4 28 C4 14 15 4 28 4 C38 4 46 10 50 18 C54 10 62 4 72 4 C85 4 96 14 96 28 C96 48 80 64 50 86 Z" />
+
+                  <path
+                    id="hp"
+                    d="M50 86 C20 64 4 48 4 28 C4 14 15 4 28 4 C38 4 46 10 50 18 C54 10 62 4 72 4 C85 4 96 14 96 28 C96 48 80 64 50 86 Z"
+                  />
                 </defs>
+
                 <use href="#hp" fill="none" stroke="url(#hg)" stroke-width="0.6" opacity=".5" />
-                <text fill="url(#hg)"><textPath href="#hp" startOffset="0">LOVE · TRUST · FOREVER · عشق · همیشه · ALWAYS · YOURS · تو · LOVE · TRUST ·</textPath></text>
-                <text x="50" y="44" text-anchor="middle" fill="#fff" style="font-size:13px; font-style:italic">Love</text>
+
+                <text fill="url(#hg)">
+                  <textPath href="#hp" startOffset="0">
+                    LOVE · TRUST · FOREVER · عشق · همیشه · ALWAYS · YOURS · تو · LOVE · TRUST ·
+                  </textPath>
+                </text>
+
+                <text x="50" y="44" text-anchor="middle" fill="#fff" style="font-size:13px; font-style:italic">
+                  Love
+                </text>
               </svg>
+
               <span class="word">TRUST</span>
               <span class="word">FOREVER</span>
               <span class="word">عشق</span>
             </div>
+
             <div class="card-body">
               <span class="card-num">No. 02</span>
               <h3>قلبِ کلمات</h3>
               <span class="en-sub">A Heart Made of Words</span>
-              <p>LOVE، TRUST، FOREVER و کلمه‌هایی که فقط مال توئه، کنار هم جمع می‌شن و یک قلب می‌سازن.</p>
-              <span class="card-go">دیدن قلب <i>←</i></span>
+
+              <p>
+                LOVE، TRUST، FOREVER و کلمه‌هایی که فقط مال توئه،
+                کنار هم جمع می‌شن و یک قلب می‌سازن.
+              </p>
+
+              <span class="card-go">
+                دیدن قلب
+                <i>←</i>
+              </span>
             </div>
           </a>
 
+          <!-- Surprise 3 -->
           <a class="card rose reveal" href="/rose" style="--d: .25s">
             <div class="preview pv-rose" aria-hidden="true">
-              <img src="/.netlify/images?url=/img/rose-couple.png&w=640&fm=webp" alt="" loading="lazy" width="640" height="640" />
+              <img
+                src="/.netlify/images?url=/Img/rose-couple.png&w=640&fm=webp"
+                alt=""
+                loading="lazy"
+                width="640"
+                height="640"
+              />
+
               <div class="line">I Had No Words…</div>
             </div>
+
             <div class="card-body">
               <span class="card-num">No. 03</span>
               <h3>رز و ما</h3>
               <span class="en-sub">I Had No Words, So I Gave You A Rose</span>
-              <p>وقتی هیچ کلمه‌ای کافی نبود، یه رزِ نورانی تنها چیزی بود که می‌تونست حرف دلم رو بزنه.</p>
-              <span class="card-go">تقدیم رز <i>←</i></span>
+
+              <p>
+                وقتی هیچ کلمه‌ای کافی نبود،
+                یه رزِ نورانی تنها چیزی بود که می‌تونست حرف دلم رو بزنه.
+              </p>
+
+              <span class="card-go">
+                تقدیم رز
+                <i>←</i>
+              </span>
             </div>
           </a>
+
         </div>
       </div>
     </section>
@@ -1118,9 +1410,12 @@
     <span class="en">Made with love, for Mahdieh</span>
   </footer>
 
-  <script src="/assets/stars.js" defer></script>
-  <script src="/assets/hearts-float.js" defer></script>
-  <script src="/assets/music.js" defer></script>
+  <!-- JavaScript files -->
+  <script src="/Assets/Stars.js" defer></script>
+  <script src="/Assets/Hearts.float.js" defer></script>
+  <script src="/Assets/Music.js" defer></script>
+
+  <!-- Main page JavaScript -->
   <script>
     // Reveal elements as they scroll into view
     const io = new IntersectionObserver(
@@ -1130,18 +1425,34 @@
           io.unobserve(e.target);
         }
       }),
-      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
+      {
+        threshold: 0.15,
+        rootMargin: '0px 0px -40px 0px'
+      }
     );
+
     document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
-    // Countdown to the next birthday: 5 January (15 Dey), born 2010 (1388)
+    // Countdown to the next birthday
+    // Birthday: 5 January 2010 / 15 Dey 1388
     (function () {
-      const BORN = 2010, MONTH = 0, DAY = 5;
+      const BORN = 2010;
+      const MONTH = 0;
+      const DAY = 5;
       const DAY_MS = 864e5;
-      const fa = (n, pad) => String(n).padStart(pad || 0, '0').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+      const fa = (n, pad) =>
+        String(n)
+          .padStart(pad || 0, '0')
+          .replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
       const cd = document.getElementById('cd');
       const nums = {};
-      cd.querySelectorAll('[data-u]').forEach((el) => (nums[el.dataset.u] = el));
+
+      cd.querySelectorAll('[data-u]').forEach((el) => {
+        nums[el.dataset.u] = el;
+      });
+
       const $ = (sel) => document.querySelectorAll(sel);
       let celebrated = false;
 
@@ -1151,82 +1462,166 @@
 
       function setNum(key, value) {
         const el = nums[key];
+
         if (el.textContent === value) return;
+
         el.textContent = value;
+
         const unit = el.parentElement;
         unit.classList.remove('tick');
+
         void unit.offsetWidth;
+
         unit.classList.add('tick');
       }
 
       function update() {
         const now = new Date();
+
         let next = bday(now.getFullYear());
-        if (now - next >= DAY_MS) next = bday(now.getFullYear() + 1);
-        const isToday = now >= next;
+
+        if (now - next >= DAY_MS) {
+          next = bday(now.getFullYear() + 1);
+        }
+
+        const isToday =
+          now.getFullYear() === next.getFullYear() &&
+          now.getMonth() === MONTH &&
+          now.getDate() === DAY;
+
         const prev = bday(next.getFullYear() - 1);
         const age = next.getFullYear() - BORN;
 
         cd.classList.toggle('is-today', isToday);
-        $('[data-cd-age]').forEach((el) => (el.textContent = fa(age)));
+
+        $('[data-cd-age]').forEach((el) => {
+          el.textContent = fa(age);
+        });
 
         if (isToday) {
-          document.getElementById('heroCount').lastElementChild.innerHTML = '<b>امروز</b> روز تولدته! 🎉';
+          document.getElementById('heroCount').lastElementChild.innerHTML =
+            '<b>امروز</b> روز تولدته! 🎉';
+
           if (!celebrated && typeof window.heartBurst === 'function') {
             celebrated = true;
+
             let k = 0;
+
             const iv = setInterval(() => {
-              window.heartBurst(Math.random() * innerWidth, innerHeight * (0.3 + Math.random() * 0.4), 12);
+              window.heartBurst(
+                Math.random() * innerWidth,
+                innerHeight * (0.3 + Math.random() * 0.4),
+                12
+              );
+
               if (++k > 6) clearInterval(iv);
             }, 450);
           }
+
           return;
         }
 
         const diff = next - now;
+
         const d = Math.floor(diff / DAY_MS);
         const h = Math.floor((diff % DAY_MS) / 36e5);
         const m = Math.floor((diff % 36e5) / 6e4);
         const s = Math.floor((diff % 6e4) / 1e3);
+
         setNum('d', fa(d, 2));
         setNum('h', fa(h, 2));
         setNum('m', fa(m, 2));
         setNum('s', fa(s, 2));
-        const chip = document.getElementById('heroCount').lastElementChild;
-        chip.innerHTML = d > 0 ? '<b>' + fa(d) + '</b> روز تا تولدت' : '<b>کمتر از یک روز</b> تا تولدت';
 
-        const p = Math.min(1, Math.max(0, (now - prev) / (next - prev)));
-        document.getElementById('cdBar').style.setProperty('--p', p.toFixed(4));
-        $('[data-cd-pct]').forEach((el) => (el.textContent = fa(Math.floor(p * 100))));
+        const chip = document.getElementById('heroCount').lastElementChild;
+
+        chip.innerHTML =
+          d > 0
+            ? '<b>' + fa(d) + '</b> روز تا تولدت'
+            : '<b>کمتر از یک روز</b> تا تولدت';
+
+        const p = Math.min(
+          1,
+          Math.max(0, (now - prev) / (next - prev))
+        );
+
+        document.getElementById('cdBar').style.setProperty(
+          '--p',
+          p.toFixed(4)
+        );
+
+        $('[data-cd-pct]').forEach((el) => {
+          el.textContent = fa(Math.floor(p * 100));
+        });
       }
 
       // Show the date of the coming birthday in both calendars
       function dates() {
         const now = new Date();
+
         let next = bday(now.getFullYear());
-        if (now - next >= DAY_MS) next = bday(now.getFullYear() + 1);
+
+        if (now - next >= DAY_MS) {
+          next = bday(now.getFullYear() + 1);
+        }
+
         try {
-          const j = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric' }).format(next);
-          $('[data-cd-jalali]').forEach((el) => (el.textContent = j));
+          const j = new Intl.DateTimeFormat(
+            'fa-IR-u-ca-persian',
+            {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric'
+            }
+          ).format(next);
+
+          $('[data-cd-jalali]').forEach((el) => {
+            el.textContent = j;
+          });
         } catch (e) {}
-        $('[data-cd-greg]').forEach((el) => (el.textContent = next.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })));
+
+        $('[data-cd-greg]').forEach((el) => {
+          el.textContent = next.toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          });
+        });
       }
 
       dates();
       update();
-      // tick on the second boundary
+
+      // Tick on the second boundary
       setTimeout(function loop() {
         update();
-        if (new Date().getHours() === 0 && new Date().getMinutes() === 0) dates();
-        setTimeout(loop, 1000 - (Date.now() % 1000) + 5);
+
+        if (
+          new Date().getHours() === 0 &&
+          new Date().getMinutes() === 0
+        ) {
+          dates();
+        }
+
+        setTimeout(
+          loop,
+          1000 - (Date.now() % 1000) + 5
+        );
       }, 1000 - (Date.now() % 1000) + 5);
     })();
 
     // A little burst of hearts wherever she taps
     document.addEventListener('pointerup', (e) => {
       if (e.target.closest('a, button')) return;
-      if (typeof window.heartBurst === 'function') window.heartBurst(e.clientX, e.clientY, 6);
+
+      if (typeof window.heartBurst === 'function') {
+        window.heartBurst(e.clientX, e.clientY, 6);
+      }
     });
   </script>
-<script src="/assets/supabase.js"></script></body>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></html>
+
+  <!-- Supabase connection -->
+  <script src="/Assets/supabase.js"></script>
+
+</body>
+</html>
