@@ -1,6 +1,5 @@
-// Supabase connection
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://qosoxtaupoudpelobhew.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_eCMfmv8L0W7Qhzy7otdsbQ_Fe5pyPy5";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
