@@ -1,0 +1,25 @@
+.notebook-page {
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 8% 42%, #233259, #171126 52%, #0c0917);
+  color: #f9eafa;
+}
+.notebook { width: min(calc(100% - 2rem), 44rem); margin: auto; padding: 2rem 0 4rem; }
+.notebook h1 { margin: 1.6rem 0; }
+.notebook form, .notebook section {
+  background: #1c1528; border: 1px solid #594467; border-radius: 1.3rem;
+  padding: clamp(1rem, 4vw, 1.6rem); margin-bottom: 1rem;
+}
+.notebook label { display: block; margin-bottom: .35rem; }
+.notebook input, .notebook textarea {
+  display: block; width: 100%; min-width: 0; margin-bottom: 1rem; padding: .7rem;
+  border: 1px solid #685475; border-radius: .6rem; background: #120e1d; color: inherit; font: inherit;
+}
+.notebook textarea { resize: vertical; }
+.notebook :focus-visible { outline: 2px solid #eac8ff; outline-offset: 3px; }
+.notebook article { border-top: 1px solid #594467; padding: 1rem 0; overflow-wrap: anywhere; }
+.notebook article p { white-space: pre-wrap; }
+.notebook article a { display: block; color: #f3bed9; text-decoration: underline; }
+.notebook time { color: #cab5da; font-size: .85rem; }
+.notebook p:empty { display: none; }
+
+.notebook [hidden] { display: none; }

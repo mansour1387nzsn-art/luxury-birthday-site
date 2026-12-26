@@ -11,7 +11,7 @@
 
   <meta property="og:title" content="تولدت مبارک مهدیه 💗" />
   <meta property="og:description" content="A night full of stars, made for Mahdieh." />
-  <meta property="og:image" content="/.netlify/images?url=/Img/couple.jpg&w=1200&fm=jpg" />
+  <meta property="og:image" content="/.netlify/images?url=/img/couple.jpg&w=1200&fm=jpg" />
 
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>" />
 
@@ -21,11 +21,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet" />
 
   <link rel="preload" as="image"
-    href="/.netlify/images?url=/Img/couple.jpg&w=720&fm=webp"
-    imagesrcset="/.netlify/images?url=/Img/couple.jpg&w=480&fm=webp 480w, /.netlify/images?url=/Img/couple.jpg&w=720&fm=webp 720w, /.netlify/images?url=/Img/couple.jpg&w=1000&fm=webp 1000w"
+    href="/.netlify/images?url=/img/couple.jpg&w=720&fm=webp"
+    imagesrcset="/.netlify/images?url=/img/couple.jpg&w=480&fm=webp 480w, /.netlify/images?url=/img/couple.jpg&w=720&fm=webp 720w, /.netlify/images?url=/img/couple.jpg&w=1000&fm=webp 1000w"
     imagesizes="(min-width: 960px) 460px, 86vw" />
 
-  <link rel="stylesheet" href="/Assets/Style.css" />
+  <link rel="stylesheet" href="/assets/style.css" />
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -1032,6 +1032,8 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/assets/extras.css" />
+  <link rel="stylesheet" href="/assets/surprises.css">
 </head>
 
 <body>
@@ -1093,8 +1095,8 @@
           <figure class="frame">
             <div class="frame-inner">
               <img
-                src="/.netlify/images?url=/Img/couple.jpg&w=720&fm=webp"
-                srcset="/.netlify/images?url=/Img/couple.jpg&w=480&fm=webp 480w, /.netlify/images?url=/Img/couple.jpg&w=720&fm=webp 720w, /.netlify/images?url=/Img/couple.jpg&w=1000&fm=webp 1000w"
+                src="/.netlify/images?url=/img/couple.jpg&w=720&fm=webp"
+                srcset="/.netlify/images?url=/img/couple.jpg&w=480&fm=webp 480w, /.netlify/images?url=/img/couple.jpg&w=720&fm=webp 720w, /.netlify/images?url=/img/couple.jpg&w=1000&fm=webp 1000w"
                 sizes="(min-width: 960px) 460px, 86vw"
                 width="720"
                 height="720"
@@ -1372,7 +1374,7 @@
           <a class="card rose reveal" href="/rose" style="--d: .25s">
             <div class="preview pv-rose" aria-hidden="true">
               <img
-                src="/.netlify/images?url=/Img/rose-couple.png&w=640&fm=webp"
+                src="/.netlify/images?url=/img/rose-couple.png&w=640&fm=webp"
                 alt=""
                 loading="lazy"
                 width="640"
@@ -1402,6 +1404,24 @@
         </div>
       </div>
     </section>
+    <section id="new-surprises" class="extra-links reveal">
+      <h2>دو سورپرایز دیگر برای مهدیه</h2>
+      <p>امیدوارم بخندی، بدرخشی، تجربه‌های تازه داشته باشی و هر روز بیشتر از دیروز از زندگی لذت ببری.<br>تولدت مبارک مهدیه.</p>
+      <div>
+        <a href="/gift"><span aria-hidden="true">✦</span> جعبهٔ هدیهٔ مرموز</a>
+        <a href="/butterflies"><span aria-hidden="true">❋</span> باغ پروانه‌های طلایی</a>
+        <a href="/notebook">دفتر یادگاری</a>
+      </div>
+    </section>
+    <section class="wrap surprise-additions reveal" aria-labelledby="more-surprises">
+      <h2 id="more-surprises" class="grad-text">سورپرایزهای دیگر برای مهدیه</h2>
+      <div class="surprise-links">
+        <a class="btn btn-ghost" href="/time-machine">ماشین زمان</a>
+        <a class="btn btn-ghost" href="/letters">نامه‌هایی برای هر حال</a>
+        <a class="btn btn-ghost" href="/secrets">دروازهٔ هفت راز</a>
+        <a class="btn btn-ghost" href="/heart-home">خانه‌ای میان قلب‌ها</a>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -1411,9 +1431,9 @@
   </footer>
 
   <!-- JavaScript files -->
-  <script src="/Assets/Stars.js" defer></script>
-  <script src="/Assets/Hearts.float.js" defer></script>
-  <script src="/Assets/Music.js" defer></script>
+  <script src="/assets/stars.js" defer></script>
+  <script src="/assets/hearts-float.js" defer></script>
+  <script src="/assets/music.js" defer></script>
 
   <!-- Main page JavaScript -->
   <script>
@@ -1622,10 +1642,10 @@
 
 
   <!-- Supabase connection -->
-  <script src="/Assets/supabase.js"></script>
+  <script src="/assets/supabase.js"></script>
 
   <!-- Login and authentication -->
-  <script src="/Assets/Auth.js"></script>
+  <script src="/assets/Auth.js"></script>
 
 </body>
 </html>

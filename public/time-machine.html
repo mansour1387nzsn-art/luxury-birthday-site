@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ماشین زمان · مهدیه</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&amp;family=Vazirmatn:wght@200..900&amp;display=swap">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/surprises.css">
+  <script src="/assets/surprise-progress.js" defer></script>
+  <script src="/assets/surprises.js" defer></script>
+  <script src="/assets/music.js" defer></script>
+  <script src="/assets/stars.js" defer></script>
+</head>
+<body class="surprise-page ">
+  <div class="sky" aria-hidden="true"></div><div class="aurora" aria-hidden="true"></div><canvas id="stars" aria-hidden="true"></canvas>
+  <main class="surprise-content">
+    <a class="pill surprise-back" href="/#surprises">بازگشت به سورپرایزها</a>
+    <h1 class="grad-text">ماشین زمان</h1>
+    <p class="surprise-intro">اگه می‌شد زمان رو برای چند لحظه متوقف کرد، دوست داشتی کدوم لحظه رو برای همیشه نگه داری؟</p>
+    
+    <div class="clock-face" aria-hidden="true">
+      <div class="clock-ticks"><i style="--angle:0deg"></i><i style="--angle:30deg"></i><i style="--angle:60deg"></i><i style="--angle:90deg"></i><i style="--angle:120deg"></i><i style="--angle:150deg"></i><i style="--angle:180deg"></i><i style="--angle:210deg"></i><i style="--angle:240deg"></i><i style="--angle:270deg"></i><i style="--angle:300deg"></i><i style="--angle:330deg"></i></div>
+      <span class="clock-hand hour"></span><span class="clock-hand minute"></span><span class="clock-hand second"></span>
+    </div>
+    <div class="portal-options"><button class="btn btn-ghost" type="button" data-portal="0" aria-pressed="false">گذشته</button><button class="btn btn-ghost" type="button" data-portal="1" aria-pressed="false">حال</button><button class="btn btn-ghost" type="button" data-portal="2" aria-pressed="false">آینده</button></div>
+    <section class="portal-message" aria-live="polite" data-portal-view>
+      <p>یکی از سه زمان رو انتخاب کن.</p>
+    </section>
+  </main>
+</body>
+</html>
