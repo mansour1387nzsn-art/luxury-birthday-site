@@ -1,0 +1,30 @@
+.gold-player {
+  position: fixed; z-index: 20; inset-inline-end: max(.75rem, env(safe-area-inset-left));
+  bottom: max(.75rem, env(safe-area-inset-bottom)); width: min(17.5rem, calc(100% - 1.5rem));
+  padding: .55rem .75rem; border: 1px solid #8e713e; border-radius: .85rem;
+  color: #ffe1a3; background: linear-gradient(135deg, #26201a, #100e13);
+  box-shadow: 0 8px 28px #0008; font-size: .82rem;
+}
+.player-heading, .player-timeline, .player-controls { display: flex; align-items: center; gap: .4rem; }
+.player-heading { justify-content: space-between; }
+.player-track small { display: block; color: #e5cda5; }
+.player-track small:empty, .player-status:empty { display: none; }
+.player-timeline output { min-width: 2.5em; font-variant-numeric: tabular-nums; }
+.gold-player input { min-width: 0; accent-color: #deb36d; }
+.player-seek { flex: 1; }
+.player-volume { width: 4rem; margin-left: auto; }
+.player-controls button {
+  min-width: 32px; min-height: 32px; border: 1px solid #826743; border-radius: 50%;
+  color: inherit; background: #191418; cursor: pointer;
+}
+.player-controls button:hover, .player-mute[aria-pressed="true"] { background: #49341b; }
+.player-bars { display: inline-flex; align-items: center; gap: 3px; height: 18px; }
+.player-bars i { width: 3px; height: 14px; border-radius: 3px; background: #e1b66b; transform: scaleY(.32); }
+.playing .player-bars i { animation: player-wave .55s ease-in-out infinite alternate; }
+.player-bars i:nth-child(2) { animation-delay: -.25s; }
+.player-bars i:nth-child(3) { animation-delay: -.4s; }
+.player-bars i:nth-child(4) { animation-delay: -.1s; }
+@keyframes player-wave { to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .playing .player-bars i { animation: none; transform: scaleY(.75); }
+}

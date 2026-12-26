@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دفتر یادگاری مهدیه</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/notebook.css">
+  <script src="/assets/notebook.js" defer></script>
+</head>
+<body class="notebook-page">
+  <main class="notebook">
+    <a class="pill" href="/">بازگشت به خانه</a>
+    <h1>دفتر یادگاری مهدیه</h1>
+    <form id="notebook-form">
+      <label for="note-body">نوشته</label>
+      <textarea id="note-body" name="body" rows="6" maxlength="4000" required></textarea>
+      <label for="note-link">پیوند (اختیاری)</label>
+      <input id="note-link" name="link" type="url" dir="ltr" placeholder="https://" maxlength="2000">
+      <label for="note-file">پیوست (اختیاری، تا ۴ مگابایت)</label>
+      <input id="note-file" name="attachment" type="file">
+      <button class="btn btn-ghost" type="submit">ذخیره در دفتر</button>
+      <p id="save-status" role="status"></p>
+    </form>
+    <section aria-labelledby="entries-title">
+      <h2 id="entries-title">نوشته‌های دفتر</h2>
+      <p id="entries-status" role="status"></p>
+      <button class="btn btn-ghost" id="notebook-retry" type="button" hidden>تلاش دوباره</button>
+      <div id="notebook-entries"></div>
+    </section>
+  </main>
+</body>
+</html>
