@@ -1,4 +1,7 @@
 (() => {
+  function opened(detail) {
+    document.dispatchEvent(new CustomEvent('surprise:opened', { detail }));
+  }
   const message = document.querySelector('.gold-message');
   const box = document.querySelector('.gift-box');
   if (box) {
@@ -18,6 +21,7 @@
       message.replaceChildren(icon, wish);
       next.hidden = index === gifts.length;
       if (next.hidden) {
+        opened('gift');
         message.tabIndex = -1;
         message.focus();
       } else {
@@ -43,10 +47,13 @@
     'تو لایق آرامشی هستی که هیچ اتفاقی نتونه ازت بگیره.',
   ];
   const butterflies = document.querySelectorAll('.butterfly');
+  const visited = new Set();
   butterflies.forEach((butterfly, index) => {
     butterfly.addEventListener('click', () => {
       butterflies.forEach((item) => item.setAttribute('aria-pressed', String(item === butterfly)));
       message.textContent = wishes[index];
+      visited.add(index);
+      if (visited.size === wishes.length) opened('butterflies');
     });
   });
 })();
