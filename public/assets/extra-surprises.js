@@ -122,11 +122,18 @@
     const captions=[
       'بعضی لحظه‌ها تموم می‌شن، اما حسشون نه.',
       'گاهی یک تصویر، هزار تا حرف نگفته رو توی خودش جا می‌ده.',
-      'قشنگ‌ترین خاطره‌ها همیشه با جزئیات کوچیکشون موندگار می‌شن.'
+      'قشنگ‌ترین خاطره‌ها همیشه با جزئیات کوچیکشون موندگار می‌شن.',
+      'همین جزئیات کوچیک، دنیا رو قشنگ‌تر می‌کنن.',
+      'حرف‌هایی که دوست دارم دوباره بخونمشون.',
+      'از اون لحظه‌هایی که همیشه توی دل می‌مونن.',
+      'یادگاری از لبخندها و حرف‌های قشنگ.',
+      'بعضی خاطره‌ها هر بار که مرور می‌شن، دوباره زنده می‌شن.',
+      'چه خوب که این لحظه‌ها رو برای خودمون نگه داشتیم.',
+      'دست‌هایی که کنار هم، معنای آرامش رو پیدا می‌کنن.'
     ];
     let current=0, db=null, url=null, generation=0, busy=false;
     const viewed=new Set();
-    const memory=new Map(), img=$('album-image'), status=$('album-status'), upload=$('album-upload');
+    const memory=new Map(), img=$('album-image'), status=$('album-status'), upload=$('album-upload'), enlarge=$('album-enlarge');
     const openDb=()=>new Promise((resolve,reject)=>{
       const r=indexedDB.open('mahdieh-photo-album',1);
       r.onupgradeneeded=()=>r.result.createObjectStore('photos');
@@ -142,9 +149,15 @@
     });
     function photo(blob){
       if(url){URL.revokeObjectURL(url);url=null}
-      img.hidden=!blob;$('album-remove').hidden=!blob;
-      $('album-photo').classList.toggle('has-photo',!!blob);
-      if(blob){url=URL.createObjectURL(blob);img.src=url}else img.removeAttribute('src');
+      $('album-remove').hidden=!blob;
+      const original='/img/memory-'+String(current+1).padStart(2,'0')+'.webp';
+      if(blob)url=URL.createObjectURL(blob);
+      enlarge.href=url||original;enlarge.hidden=false;img.hidden=false;
+      $('album-photo').classList.add('has-photo');
+      img.alt='خاطره '+fa(current+1);
+      const cdn=/(^|\.)netlify\.app$/.test(location.hostname||'');
+      img.onerror=()=>{img.onerror=null;if(!blob&&cdn)img.src=original};
+      img.src=url||(cdn?'/.netlify/images?url='+encodeURIComponent(original)+'&w=1000&fm=webp':original);
     }
     async function render(animate=true){
       const token=++generation;
@@ -155,13 +168,13 @@
       if(animate){const p=$('album-page');p.classList.remove('page-flip');void p.offsetWidth;p.classList.add('page-flip')}
       try{const blob=await load(current);if(token===generation)photo(blob)}catch{status.textContent='بازیابی عکس ممکن نبود.'}
     }
-    function setBusy(v){busy=v;upload.disabled=v;$('album-remove').disabled=v;$('album-close').disabled=v;$('album-prev').disabled=v||current===0;$('album-next').disabled=v||current===2;$('album-upload-label').disabled=v}
+    function setBusy(v){busy=v;upload.disabled=v;$('album-remove').disabled=v;$('album-close').disabled=v;$('album-prev').disabled=v||current===0;$('album-next').disabled=v||current===captions.length-1;$('album-upload-label').disabled=v}
     $('album-open').disabled=true;
     openDb().then(d=>db=d).catch(()=>{status.textContent='ذخیره دائمی در این مرورگر در دسترس نیست؛ عکس‌ها فقط تا بستن صفحه می‌مانند.'}).finally(()=>$('album-open').disabled=false);
     $('album-open').addEventListener('click',()=>{$('album-cover').hidden=true;$('album-page').hidden=false;$('album-nav').hidden=false;render();$('album-upload-label').focus()});
-    $('album-close').addEventListener('click',()=>{generation++;photo(null);$('album-page').hidden=true;$('album-nav').hidden=true;$('album-cover').hidden=false;$('album-open').focus()});
+    $('album-close').addEventListener('click',()=>{generation++;if(url){URL.revokeObjectURL(url);url=null}img.removeAttribute('src');enlarge.removeAttribute('href');$('album-page').hidden=true;$('album-nav').hidden=true;$('album-cover').hidden=false;$('album-open').focus()});
     $('album-prev').addEventListener('click',()=>{if(current>0&&!busy){current--;render()}});
-    $('album-next').addEventListener('click',()=>{if(current<2&&!busy){current++;render()}});
+    $('album-next').addEventListener('click',()=>{if(current<captions.length-1&&!busy){current++;render()}});
     $('album-upload-label').addEventListener('click',()=>{if(!busy)upload.click()});
     upload.addEventListener('change',async()=>{
       const f=upload.files[0];upload.value='';if(!f||busy)return;
@@ -175,7 +188,7 @@
       }catch{status.textContent='عکس ذخیره نشد؛ قالب یا فضای خالی دستگاه را بررسی کن.'}
       finally{setBusy(false)}
     });
-    $('album-remove').addEventListener('click',async()=>{if(busy||!confirm('عکس این صفحه حذف شود؟'))return;setBusy(true);try{await store(current,null);await render(false);status.textContent='عکس حذف شد.'}catch{status.textContent='حذف انجام نشد.'}finally{setBusy(false)}});
+    $('album-remove').addEventListener('click',async()=>{if(busy||!confirm('عکس جایگزین حذف و عکس اصلی برگردانده شود؟'))return;setBusy(true);try{await store(current,null);await render(false);status.textContent='عکس اصلی این صفحه برگشت.'}catch{status.textContent='حذف انجام نشد.'}finally{setBusy(false)}});
     addEventListener('pagehide',()=>{if(url)URL.revokeObjectURL(url)});
   }
   if(page==='heart-home'){

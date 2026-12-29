@@ -75,6 +75,7 @@
 .heart-inner-light{opacity:0;transition:opacity .7s;filter:drop-shadow(0 0 36px #ffdfa3)}
 .heart-object.is-open .heart-left{transform:translateX(-22%) rotate(-12deg);opacity:.72}.heart-object.is-open .heart-right{transform:translateX(22%) rotate(12deg);opacity:.72}.heart-object.is-open .heart-inner-light{opacity:.92}
 .album-book{width:min(455px,100%);perspective:1200px}
+.album-book:has(.album-page:not([hidden])){width:min(650px,100%)}
 .album-cover,.album-page{border-radius:7px 20px 20px 7px;min-height:340px;padding:1.5rem;box-shadow:9px 5px 0 #3c332a,13px 10px 0 #1b1512,0 20px 80px -30px #000}
 .album-cover{display:grid;place-items:center;align-content:center;gap:1.1rem;background:linear-gradient(120deg,#1f1b22,#060507);border:2px solid #b99059;outline:1px solid #b9905980;outline-offset:-10px;color:var(--gold-light)}
 .album-cover h2{font-size:1.55rem}.album-ornament{font-size:3.7rem;color:var(--gold)}
