@@ -11,7 +11,7 @@
 
   <meta property="og:title" content="تولدت مبارک مهدیه 💗" />
   <meta property="og:description" content="A night full of stars, made for Mahdieh." />
-  <meta property="og:image" content="/.netlify/images?url=/Img/couple.jpg&w=1200&fm=jpg" />
+  <meta property="og:image" content="/.netlify/images?url=/img/couple.jpg&w=1200&fm=jpg" />
 
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>" />
 
@@ -21,11 +21,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet" />
 
   <link rel="preload" as="image"
-    href="/.netlify/images?url=/Img/couple.jpg&w=720&fm=webp"
-    imagesrcset="/.netlify/images?url=/Img/couple.jpg&w=480&fm=webp 480w, /.netlify/images?url=/Img/couple.jpg&w=720&fm=webp 720w, /.netlify/images?url=/Img/couple.jpg&w=1000&fm=webp 1000w"
+    href="/.netlify/images?url=/img/couple.jpg&w=720&fm=webp"
+    imagesrcset="/.netlify/images?url=/img/couple.jpg&w=480&fm=webp 480w, /.netlify/images?url=/img/couple.jpg&w=720&fm=webp 720w, /.netlify/images?url=/img/couple.jpg&w=1000&fm=webp 1000w"
     imagesizes="(min-width: 960px) 460px, 86vw" />
 
-  <link rel="stylesheet" href="/Assets/Style.css" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <link rel="stylesheet" href="/assets/notebooks.css" />
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -1047,6 +1048,7 @@
         <a href="#countdown">شمارش معکوس</a>
         <a href="#message">پیام عاشقانه</a>
         <a href="#surprises">سورپرایزها</a>
+        <a href="#notebooks">دفترهای ما</a>
       </nav>
     </div>
   </header>
@@ -1081,6 +1083,7 @@
           <div class="hero-cta reveal" style="--d: .75s">
             <a class="btn" href="#message">💌 خواندن پیام عاشقانه</a>
             <a class="btn btn-ghost" href="#surprises">✨ سورپرایزهای تو</a>
+            <a class="btn btn-ghost" href="#notebooks">دفترهای ما</a>
 
             <button class="btn btn-ghost" type="button" data-music-toggle aria-pressed="false">
               🎵
@@ -1093,8 +1096,8 @@
           <figure class="frame">
             <div class="frame-inner">
               <img
-                src="/.netlify/images?url=/Img/couple.jpg&w=720&fm=webp"
-                srcset="/.netlify/images?url=/Img/couple.jpg&w=480&fm=webp 480w, /.netlify/images?url=/Img/couple.jpg&w=720&fm=webp 720w, /.netlify/images?url=/Img/couple.jpg&w=1000&fm=webp 1000w"
+                src="/.netlify/images?url=/img/couple.jpg&w=720&fm=webp"
+                srcset="/.netlify/images?url=/img/couple.jpg&w=480&fm=webp 480w, /.netlify/images?url=/img/couple.jpg&w=720&fm=webp 720w, /.netlify/images?url=/img/couple.jpg&w=1000&fm=webp 1000w"
                 sizes="(min-width: 960px) 460px, 86vw"
                 width="720"
                 height="720"
@@ -1372,7 +1375,7 @@
           <a class="card rose reveal" href="/rose" style="--d: .25s">
             <div class="preview pv-rose" aria-hidden="true">
               <img
-                src="/.netlify/images?url=/Img/rose-couple.png&w=640&fm=webp"
+                src="/.netlify/images?url=/img/rose-couple.png&w=640&fm=webp"
                 alt=""
                 loading="lazy"
                 width="640"
@@ -1402,6 +1405,34 @@
         </div>
       </div>
     </section>
+    <section id="notebooks" aria-labelledby="notebooks-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2 id="notebooks-title" class="grad-text">دفترهای ما</h2>
+          <div class="divider" aria-hidden="true"></div>
+        </div>
+        <div class="notebook-home-grid">
+          <a class="notebook-home-card reveal" href="/memories">
+            <span class="notebook-symbol" aria-hidden="true">❦</span>
+            <h3>دفتر خاطرات</h3>
+            <p>خاطراتی که نمی‌خوایم فراموش بشن</p>
+            <span class="notebook-card-link">باز کردن دفتر <span aria-hidden="true">←</span></span>
+          </a>
+          <a class="notebook-home-card reveal" href="/daily-notes" style="--d:.1s">
+            <span class="notebook-symbol" aria-hidden="true">✎</span>
+            <h3>دفتر حرف‌های روزانه</h3>
+            <p>هرچی دلت می‌خواد، اینجا بنویس</p>
+            <span class="notebook-card-link">باز کردن دفتر <span aria-hidden="true">←</span></span>
+          </a>
+          <a class="notebook-home-card reveal" href="/shared-wishes" style="--d:.2s">
+            <span class="notebook-symbol" aria-hidden="true">✧</span>
+            <h3>دفتر آرزوهای مشترک</h3>
+            <p>آرزوهایی که قراره با هم زندگی‌شون کنیم</p>
+            <span class="notebook-card-link">باز کردن دفتر <span aria-hidden="true">←</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -1411,9 +1442,9 @@
   </footer>
 
   <!-- JavaScript files -->
-  <script src="/Assets/Stars.js" defer></script>
-  <script src="/Assets/Hearts.float.js" defer></script>
-  <script src="/Assets/Music.js" defer></script>
+  <script src="/assets/stars.js" defer></script>
+  <script src="/assets/hearts-float.js" defer></script>
+  <script src="/assets/music.js" defer></script>
 
   <!-- Main page JavaScript -->
   <script>
@@ -1622,10 +1653,10 @@
 
 
   <!-- Supabase connection -->
-  <script src="/Assets/supabase.js"></script>
+  <script src="/assets/supabase.js"></script>
 
   <!-- Login and authentication -->
-  <script src="/Assets/Auth.js"></script>
+  <script src="/assets/Auth.js"></script>
 
 </body>
 </html>
