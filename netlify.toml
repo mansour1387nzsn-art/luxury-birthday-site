@@ -1,7 +1,7 @@
 [build]
-  publish = "Public"
+  publish = "public"
 
 [[headers]]
-  for = "/Assets/*"
+  for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=3600"

@@ -41,3 +41,23 @@ public/
   img/rose-couple.png  glowing line-art couple with a rose (black background, blended with "screen")
 netlify.toml        publish settings
 ```
+
+## Private notebooks
+
+The home page links to three separate notebooks:
+- `/memories`: dated memories with a title, text, multiple photos, editing and deletion.
+- `/daily-notes`: independent timestamped entries, editing, deletion and automatic draft recovery.
+- `/shared-wishes`: editable wishes, separate pending/completed lists, progress counts and a small celebration.
+
+All notebook data stays in the current browser's IndexedDB database, including photo blobs.
+There is no application-imposed entry count limit; available browser/device storage still applies.
+These pages do not send private content to the existing Supabase project. Clearing site data can
+erase their contents; they are not synchronized between browsers, devices, or users. Secure
+cross-device sharing would require authentication, per-couple access policies, and server-side
+storage before enabling it.
+
+The existing four pages and media are unchanged except for the new home links and corrections
+to the capitalization of asset paths and the Netlify publish folder.
+
+For a smoke test, serve the public directory with clean URL support, then run
+`NB_URL=http://localhost:8888 node tests/notebooks.smoke.cjs` with Playwright and Chromium installed.
