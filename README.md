@@ -72,7 +72,7 @@ a separate section at `#hidden-worlds` with seven cards plus the eighth house ex
 | /golden-letter | Gold envelope, opening and typed letter |
 | /mahdieh-sky | Four individually interactive stars |
 | /golden-heart | Gold glass heart splits to reveal a letter |
-| /memory-album | Three animated photo pages, private IndexedDB uploads |
+| /memory-album | Ten supplied photographs, animated pages, full-size view and private IndexedDB replacements |
 | /birthday-candle | Extinguishable candle, particles and wish |
 | /mystery-gift | Animated gift box with three sequential gifts |
 | /butterfly-garden | Four interactive drifting butterflies |
@@ -82,7 +82,7 @@ The optional music panel uses one HTMLAudioElement, no autoplay, track selection
 volume and progress. Existing /audio/music.mp3 is preserved. The two audio files
 provided for this update are /audio/ta-betoonam.m4a and /audio/giso-parsihan.m4a;
 Giso Parsihan replaces the earlier requested Lalai because that was the supplied track.
-The album's photographs remain on the current browser and are not synchronized.
+The ten supplied photographs are public site assets. Optional local replacements remain on the current browser and are not synchronized; removing them restores the original photograph.
 
 Build: no compilation is needed. Netlify publishes public/. Use the feature branch
 for a Deploy Preview, test all experiences and both uploaded tracks, then merge
@@ -113,7 +113,7 @@ The seven required experiences are the earlier seven worlds, not random clicks:
 - Golden Letter: open and reveal the letter.
 - Mahdieh Sky: discover all four star messages.
 - Golden Heart: open and reveal the message.
-- Memories Album: visit all three pages.
+- Memories Album: visit all ten pages (existing completion flags are preserved).
 - Birthday Candle: extinguish and reveal the wish.
 - Mystery Gift: reveal all three gifts.
 - Butterfly Garden: discover all four messages.
