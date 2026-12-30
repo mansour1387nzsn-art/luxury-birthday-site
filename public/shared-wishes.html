@@ -10,6 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/notebooks.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" defer></script>
+  <script src="/assets/supabase.js" defer></script>
   <script src="/assets/stars.js" defer></script>
   <script src="/assets/notebooks.js" defer></script>
 </head>
@@ -26,22 +28,39 @@
       <p>هر آرزو یه روز می‌تونه تبدیل به یه خاطره بشه؛ پس بیا یکی‌یکی بهشون برسیم.</p>
       <div class="divider" aria-hidden="true"></div>
     </div>
-    <p class="nb-storage-note">نوشته‌ها فقط در همین مرورگر ذخیره می‌شوند؛ با دستگاه دیگر همگام نیستند. پاک کردن داده‌های سایت ممکن است آن‌ها را حذف کند.</p>
+    <p class="nb-storage-note">آرزوها به‌صورت خصوصی در Supabase ذخیره می‌شوند و بین تمام دستگاه‌های شما همگام هستند.</p>
+    <div id="nb-user-bar" class="nb-user-bar" hidden><span>حساب متصل: <strong id="nb-user-email"></strong></span><button type="button" class="nb-small" id="nb-logout">خروج</button></div>
     <div id="nb-status" role="status" aria-live="polite"></div>
     <noscript><p class="nb-storage-note">برای کار با دفتر، جاوااسکریپت باید فعال باشد.</p></noscript>
-    <div class="nb-progress" id="wish-progress" aria-label="پیشرفت آرزوها"><div class="nb-progress-label"><span>کل آرزوها: <strong id="wish-total">۰</strong></span><span>انجام‌شده: <strong id="wish-done">۰</strong></span></div><progress id="wish-bar" max="1" value="0" aria-label="نسبت آرزوهای انجام‌شده"></progress></div>
-    <div class="nb-layout">
-      <section class="nb-panel nb-editor" aria-labelledby="editor-heading">
-        <h2 id="editor-heading">ثبت آرزو جدید</h2>
-        <form id="entry-form">
-          <label for="entry-text">آرزوی مشترک</label><textarea id="entry-text" name="text" rows="3" required placeholder="دوست داریم با هم..."></textarea>
-          <div class="nb-actions"><button type="submit" class="btn" id="save-entry" disabled>ثبت آرزو</button><button type="button" class="btn btn-ghost" id="cancel-edit" hidden>انصراف</button></div>
-        </form>
-      </section>
-      <section class="nb-panel nb-history" aria-labelledby="history-heading">
-        <h2 id="history-heading">آرزوهای ما</h2>
-        <h3 class="nb-group-title">آرزوهای در انتظار</h3><div id="entries" class="nb-entries"></div><h3 class="nb-group-title">آرزوهای انجام‌شده</h3><div id="completed" class="nb-entries"></div>
-      </section>
+
+    <section id="nb-auth" class="nb-panel nb-auth" aria-labelledby="auth-heading">
+      <h2 id="auth-heading">ورود به دفترهای خصوصی</h2>
+      <p class="nb-auth-desc">برای دیدن و ثبت آرزوهای مشترک، با ایمیل و رمز عبور حساب Supabase خود وارد شوید.</p>
+      <form id="nb-auth-form">
+        <label for="auth-email">ایمیل</label>
+        <input id="auth-email" type="email" autocomplete="email" dir="ltr" required placeholder="you@example.com">
+        <label for="auth-password">رمز عبور</label>
+        <input id="auth-password" type="password" autocomplete="current-password" dir="ltr" required placeholder="••••••••">
+        <p id="nb-auth-error" class="nb-auth-error" role="alert" hidden></p>
+        <button type="submit" class="btn" id="auth-submit">ورود</button>
+      </form>
+    </section>
+
+    <div id="nb-workspace" hidden>
+      <div class="nb-progress" id="wish-progress" aria-label="پیشرفت آرزوها"><div class="nb-progress-label"><span>کل آرزوها: <strong id="wish-total">۰</strong></span><span>انجام‌شده: <strong id="wish-done">۰</strong></span></div><progress id="wish-bar" max="1" value="0" aria-label="نسبت آرزوهای انجام‌شده"></progress></div>
+      <div class="nb-layout">
+        <section class="nb-panel nb-editor" aria-labelledby="editor-heading">
+          <h2 id="editor-heading">ثبت آرزو جدید</h2>
+          <form id="entry-form">
+            <label for="entry-text">آرزوی مشترک</label><textarea id="entry-text" name="text" rows="3" required placeholder="دوست داریم با هم..."></textarea>
+            <div class="nb-actions"><button type="submit" class="btn" id="save-entry" disabled>ثبت آرزو</button><button type="button" class="btn btn-ghost" id="cancel-edit" hidden>انصراف</button></div>
+          </form>
+        </section>
+        <section class="nb-panel nb-history" aria-labelledby="history-heading">
+          <h2 id="history-heading">آرزوهای ما</h2>
+          <h3 class="nb-group-title">آرزوهای در انتظار</h3><div id="entries" class="nb-entries"></div><h3 class="nb-group-title">آرزوهای انجام‌شده</h3><div id="completed" class="nb-entries"></div>
+        </section>
+      </div>
     </div>
   </main>
   <div id="nb-celebration" aria-hidden="true"></div>
