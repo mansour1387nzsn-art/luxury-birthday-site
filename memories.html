@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0726">
+  <title>دفتر خاطرات · مهدیه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/luxury-birthday-site/assets/style.css">
+  <link rel="stylesheet" href="/luxury-birthday-site/assets/notebooks.css">
+  <script src="/luxury-birthday-site/assets/stars.js" defer></script>
+  <script src="/luxury-birthday-site/assets/notebooks.js" defer></script>
+</head>
+<body class="nb-page" data-notebook="memories">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <main class="nb-wrap">
+    <header class="nb-nav"><a class="pill" href="/luxury-birthday-site/#notebooks">→ بازگشت به خانه</a><nav aria-label="دفترهای ما"><a href="/luxury-birthday-site/memories" aria-current="page">دفتر خاطرات</a><a href="/luxury-birthday-site/daily-notes">دفتر حرف‌های روزانه</a><a href="/luxury-birthday-site/shared-wishes">دفتر آرزوهای مشترک</a></nav></header>
+    <div class="nb-heading">
+      <span class="notebook-symbol" aria-hidden="true">❦</span>
+      <p class="nb-kicker">دفتر خاطرات</p>
+      <h1 class="grad-text">خاطراتی که نمی‌خوایم فراموش بشن</h1>
+      <p>بعضی لحظه‌ها ارزش این رو دارن که برای همیشه نگهشون داریم.</p>
+      <div class="divider" aria-hidden="true"></div>
+    </div>
+    <p class="nb-storage-note">نوشته‌ها فقط در همین مرورگر ذخیره می‌شوند؛ با دستگاه دیگر همگام نیستند. پاک کردن داده‌های سایت ممکن است آن‌ها را حذف کند.</p>
+    <div id="nb-status" role="status" aria-live="polite"></div>
+    <noscript><p class="nb-storage-note">برای کار با دفتر، جاوااسکریپت باید فعال باشد.</p></noscript>
+
+    <div class="nb-layout">
+      <section class="nb-panel nb-editor" aria-labelledby="editor-heading">
+        <h2 id="editor-heading">ثبت خاطره جدید</h2>
+        <form id="entry-form">
+          <label for="entry-title">عنوان خاطره</label><input id="entry-title" name="title" required placeholder="این خاطره چه اسمی داره؟">
+          <label for="entry-date">تاریخ خاطره</label><input id="entry-date" name="date" type="date" required>
+          <label for="entry-text">متن خاطره</label><textarea id="entry-text" name="text" rows="6" required placeholder="از اون روز برامون بنویس..."></textarea>
+          <label for="entry-photos">عکس‌های خاطره (اختیاری)</label><input id="entry-photos" type="file" accept="image/*" multiple>
+          <div id="photo-preview" class="nb-photos"></div>
+          <div class="nb-actions"><button type="submit" class="btn" id="save-entry" disabled>ثبت خاطره</button><button type="button" class="btn btn-ghost" id="cancel-edit" hidden>انصراف</button></div>
+        </form>
+      </section>
+      <section class="nb-panel nb-history" aria-labelledby="history-heading">
+        <h2 id="history-heading">خاطرات ثبت‌شده</h2>
+        <div id="entries" class="nb-entries"></div>
+      </section>
+    </div>
+  </main>
+  <div id="nb-celebration" aria-hidden="true"></div>
+</body>
+</html>
