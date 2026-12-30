@@ -22,7 +22,7 @@ const assert=require('node:assert/strict');
  await go('/living-memories');await page.locator('[data-frame="0"] img').waitFor();await click('#living-remove');await page.locator('[data-frame="0"] img').waitFor({state:'hidden'});
  for(const path of ['/golden-letter','/golden-heart','/birthday-candle']){await go(path);await click('#object-trigger');await visible('#reveal-message')}
  for(const path of ['/mahdieh-sky','/butterfly-garden']){await go(path);for(let i=0;i<4;i++)await click('[data-discover="'+i+'"]')}
- await go('/memory-album');await click('#album-open');await click('#album-next');await click('#album-next');await go('/seven-secrets');assert.equal(await page.locator('#gate-bar').getAttribute('value'),'6');assert(!(await page.locator('#gate-enter').isVisible()));
+ await go('/memory-album');await click('#album-open');for(let i=0;i<9;i++)await click('#album-next');await go('/seven-secrets');assert.equal(await page.locator('#gate-bar').getAttribute('value'),'6');assert(!(await page.locator('#gate-enter').isVisible()));
  await go('/mystery-gift');await click('#object-trigger');await visible('#gift-reveal');await click('#gift-next');await click('#gift-next');
  await go('/seven-secrets');assert.equal(await page.locator('#gate-bar').getAttribute('value'),'7');await visible('#gate-enter');await page.reload();await visible('#gate-enter');await click('#gate-enter');await click('#final-open');await visible('#final-message');await click('#final-replay');assert(!(await page.locator('#final-message').isVisible()));
  await page.setViewportSize({width:1440,height:900});await go('/mahdieh-constellation');await go('/seven-secrets');
