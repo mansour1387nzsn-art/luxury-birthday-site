@@ -193,6 +193,9 @@
   }
   function saveLocal(list) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
+    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('gs:data-changed'));
+    }
   }
 
   function isValidTrack(t) {
@@ -403,6 +406,7 @@
   }
   function buildCard(track, index, total, isSearching) {
     const card = el('article', `sp-card by-${track.addedBy}`);
+    card.dataset.gsId = String(track.id);
     const { safeUrl, embed } = parseMediaEmbed(track.url);
 
     const top = el('div', 'sp-card-top');

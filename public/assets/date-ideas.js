@@ -195,6 +195,8 @@
   function makeCard(item) {
     const card = el('article', 'di-card' + (item.status === 'done' ? ' is-done' : '') + (item.key === pickedKey ? ' is-picked' : ''));
     card.dataset.key = item.key;
+    card.dataset.gsId = String(item.dbId || item.seedId || item.key);
+    if (item.seedId != null) card.dataset.gsSeed = String(item.seedId);
 
     const top = el('div', 'di-card-top');
     top.append(el('h3', '', item.title));
