@@ -77,7 +77,7 @@
   /**
    * ساخت نقشه موقعیت کاراکترهای متن نرمال‌شده به متن اصلی، برای هایلایت دقیق با حفظ املای اصلی.
    */
-  function buildNormMap(raw) {
+  function buildNormMap(raw, ignoreSpaces = false) {
     const str = String(raw || '');
     let norm = '';
     const map = [];
@@ -86,6 +86,7 @@
       const ch = normalizeChar(str[i]);
       if (!ch) continue;
       if (/\s/.test(ch)) {
+        if (ignoreSpaces) continue;
         if (!prevSpace) {
           norm += ' ';
           map.push(i);
@@ -99,7 +100,7 @@
         prevSpace = false;
       }
     }
-    if (prevSpace && norm.endsWith(' ')) {
+    if (!ignoreSpaces && prevSpace && norm.endsWith(' ')) {
       norm = norm.slice(0, -1);
       map.pop();
     }
@@ -108,6 +109,7 @@
 
   /**
    * درج ایمن متن همراه با <mark class="gs-hl"> روی همه‌ی تطبیق‌های کلمه جستجوشده (بدون innerHTML).
+   * اگر جستجو با فاصله/بی‌فاصله متفاوت از نیم‌فاصله باشد (مثل «پیاده روی» در برابر «پیاده‌روی»)، با نقشه فشرده هایلایت می‌کند.
    */
   function appendHighlighted(parent, rawText, normQuery) {
     const raw = String(rawText || '');
@@ -115,20 +117,30 @@
       parent.append(document.createTextNode(raw));
       return;
     }
-    const { norm, map } = buildNormMap(raw);
+    let { norm, map } = buildNormMap(raw, false);
+    let q = normQuery;
+    if (!norm.includes(q)) {
+      const qCompact = normQuery.replace(/\s+/g, '');
+      const compact = buildNormMap(raw, true);
+      if (qCompact && compact.norm.includes(qCompact)) {
+        norm = compact.norm;
+        map = compact.map;
+        q = qCompact;
+      }
+    }
     const ranges = [];
     let from = 0;
-    while (from <= norm.length - normQuery.length) {
-      const idx = norm.indexOf(normQuery, from);
+    while (from <= norm.length - q.length) {
+      const idx = norm.indexOf(q, from);
       if (idx === -1) break;
       const startOrig = map[idx];
-      const endOrig = map[idx + normQuery.length - 1] + 1;
+      const endOrig = map[idx + q.length - 1] + 1;
       if (ranges.length && startOrig <= ranges[ranges.length - 1][1]) {
         ranges[ranges.length - 1][1] = Math.max(ranges[ranges.length - 1][1], endOrig);
       } else {
         ranges.push([startOrig, endOrig]);
       }
-      from = idx + normQuery.length;
+      from = idx + q.length;
     }
     if (!ranges.length) {
       parent.append(document.createTextNode(raw));
@@ -209,6 +221,8 @@
     const rawTitle = String(title || '').trim() || 'بدون عنوان';
     const rawPreview = String(preview || '').trim();
     const rawFields = [rawTitle, rawPreview, meta || '', ...extraFields].filter(Boolean).join(' ');
+    const normTitle = normalizeText(rawTitle);
+    const normAll = normalizeText(rawFields);
     return {
       section,
       groupLabel,
@@ -221,8 +235,10 @@
       title: rawTitle,
       preview: rawPreview,
       meta: String(meta || ''),
-      normTitle: normalizeText(rawTitle),
-      normAll: normalizeText(rawFields)
+      normTitle,
+      normTitleCompact: normTitle.replace(/\s+/g, ''),
+      normAll,
+      normAllCompact: normAll.replace(/\s+/g, '')
     };
   }
 
@@ -290,8 +306,10 @@
       }));
     });
 
-    // ۴) ایده‌های قرار دیت (داده‌های ذخیره محلی + seed اولیه اگر در صفحه موجود باشد)
-    const seedIdeas = Array.isArray(window.DATE_IDEAS_SEED) ? window.DATE_IDEAS_SEED : [];
+    // ۴) ایده‌های قرار دیت (داده‌های ذخیره محلی + window.INITIAL_DATE_IDEAS از date-ideas-data.js)
+    const seedIdeas = Array.isArray(window.INITIAL_DATE_IDEAS)
+      ? window.INITIAL_DATE_IDEAS
+      : (Array.isArray(window.DATE_IDEAS_SEED) ? window.DATE_IDEAS_SEED : []);
     const localIdeas = readJsonArray('mahdieh-date-ideas-v1', 'ideas');
     [...localIdeas, ...seedIdeas].forEach(d => {
       const id = d.id ?? d.seedId ?? d.seed_id;
@@ -529,13 +547,14 @@
   function executeSearch(rawQuery) {
     const q = normalizeText(rawQuery);
     if (!q) return { q: '', groups: [], total: 0 };
+    const qCompact = q.replace(/\s+/g, '');
 
     const groupsMap = new Map();
     let total = 0;
 
     for (let i = 0; i < searchIndex.length; i++) {
       const item = searchIndex[i];
-      if (!item.normAll.includes(q)) continue;
+      if (!item.normAll.includes(q) && (!qCompact || !item.normAllCompact.includes(qCompact))) continue;
       total++;
       if (!groupsMap.has(item.section)) {
         groupsMap.set(item.section, {
@@ -550,7 +569,7 @@
       g.count++;
       if (g.items.length < MAX_PER_GROUP) {
         // اولویت به تطبیق در عنوان
-        const score = item.normTitle.includes(q) ? 0 : 1;
+        const score = (item.normTitle.includes(q) || (qCompact && item.normTitleCompact.includes(qCompact))) ? 0 : 1;
         g.items.push({ item, score });
       }
     }
@@ -850,6 +869,7 @@
     backdrop.hidden = false;
     document.body.style.overflow = 'hidden';
     if (indexDirty || Date.now() - lastBuildTime > 120000) buildIndex();
+    else setMetaStatus(`${faNum(searchIndex.length)} مورد در ایندکس جستجو`);
     if (!inputEl.value.trim()) renderEmptyOrRecent();
     requestAnimationFrame(() => inputEl.focus());
   }
