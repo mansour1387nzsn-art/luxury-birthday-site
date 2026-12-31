@@ -195,6 +195,7 @@
 
   // ---------- ارجاع به المان‌ها ----------
   const client = window.supabaseClient;
+  const pushHelper = window.ReminderPush;
   const syncBar = $('rm-sync-bar');
   const syncText = $('rm-sync-text');
   const openAuthBtn = $('rm-open-auth');
@@ -207,6 +208,13 @@
   const authSubmit = $('rm-auth-submit');
   const authClose = $('rm-auth-close');
   const statusEl = $('rm-status');
+
+  const chromePanel = $('rm-chrome-panel');
+  const pushStatusEl = $('rm-push-status');
+  const pushBadgeEl = $('rm-push-badge');
+  const sendTestPushBtn = $('rm-send-test-push');
+  const toolbarEl = $('rm-toolbar');
+  const listSectionEl = $('rm-list-section');
 
   const toggleAddBtn = $('rm-toggle-add');
   const addPanel = $('rm-add-panel');
@@ -288,69 +296,59 @@
     }
   }
 
-  /** پیام کوتاه اعلان مرورگر در صورت مطابقت رویداد با امروز */
-  function todayMessageForEvent(ev, todayJ) {
-    if (ev.type === 'monthly') {
-      const effectiveDay = Math.min(ev.persian_day, jalaliMonthLength(todayJ.jy, todayJ.jm));
-      if (todayJ.jd !== effectiveDay) return null;
-      const startY = ev.start_year ?? todayJ.jy;
-      const startM = ev.start_month ?? todayJ.jm;
-      const months = (todayJ.jy - startY) * 12 + (todayJ.jm - startM);
-      if (isBackupEvent(ev)) {
-        return months >= 0 ? 'وقت پشتیبان‌گیری ماهانه از داده‌های سایت رسیده.' : null;
-      }
-      if (isMonthiversary(ev)) {
-        if (months < 1) return null;
-        return `امروز ماه‌گردتونه. ${faDigits(months)} ماه از ${faDigits(startY)}/${faDigits(pad2(startM))}/${faDigits(pad2(ev.persian_day))} گذشته.`;
-      }
-      return months >= 0 ? `امروز روز «${ev.title}» است.` : null;
+  /** بررسی وضعیت اعلان مرورگر کروم و بروزرسانی کارت وضعیت */
+  async function updatePushUi() {
+    if (!pushHelper || !pushHelper.isNotificationSupported()) {
+      pushToggle.checked = false;
+      pushToggle.disabled = true;
+      sendTestPushBtn.disabled = true;
+      pushBadgeEl.textContent = 'پشتیبانی نمی‌شود';
+      pushBadgeEl.className = 'rm-badge is-off';
+      pushStatusEl.textContent = 'این مرورگر از اعلان کروم پشتیبانی نمی‌کند.';
+      return;
     }
-    if (ev.interval_days && ev.interval_days > 0 && ev.start_year && ev.persian_month) {
-      const anchorDay = Math.min(ev.persian_day, jalaliMonthLength(ev.start_year, ev.persian_month));
-      const diff = j2d(todayJ.jy, todayJ.jm, todayJ.jd) - j2d(ev.start_year, ev.persian_month, anchorDay);
-      if (diff < 0 || diff % ev.interval_days !== 0) return null;
-      return `امروز روز «${ev.title}» است.`;
+    pushToggle.disabled = false;
+    sendTestPushBtn.disabled = false;
+
+    const prefOn = pushHelper.readPref();
+    const perm = Notification.permission;
+    const savedEmail = pushHelper.getSavedEmail() || session?.user?.email || '';
+
+    if (perm === 'denied') {
+      pushToggle.checked = false;
+      pushBadgeEl.textContent = 'مسدود شده';
+      pushBadgeEl.className = 'rm-badge is-off';
+      pushStatusEl.textContent = 'اجازه‌ی اعلان برای این سایت در تنظیمات کروم مسدود شده. از کنار نوار آدرس (Site settings → Notifications) اجازه بده.';
+      return;
     }
-    if (ev.persian_month !== todayJ.jm || ev.persian_day !== todayJ.jd) return null;
-    if (!ev.is_recurring && ev.start_year && ev.start_year !== todayJ.jy) return null;
-    if (ev.type === 'anniversary') {
-      const years = ev.start_year ? todayJ.jy - ev.start_year : 0;
-      if (ev.start_year && years < 1) return null;
-      return `سالگردتون مبارک! ${years === 1 ? 'یه سال' : `${faDigits(years)} سال`} گذشت.`;
+    if (!prefOn || perm !== 'granted') {
+      pushToggle.checked = false;
+      pushBadgeEl.textContent = 'غیرفعال';
+      pushBadgeEl.className = 'rm-badge is-off';
+      pushStatusEl.textContent = 'برای دریافت پیام با عنوان «یادآوری» روی این مرورگر کروم، گزینه فعال‌سازی زیر را روشن کن.';
+      return;
     }
-    if (ev.type === 'birthday') {
-      return `امروز ${ev.title} است. تولدش مبارک!`;
+
+    pushToggle.checked = true;
+    const sub = await pushHelper.getExistingSubscription();
+    if (sub) {
+      pushBadgeEl.textContent = 'فعال ✓';
+      pushBadgeEl.className = 'rm-badge is-on';
+      pushStatusEl.textContent = `این مرورگر کروم برای ایمیل مشترک (${savedEmail}) ثبت و ذخیره شده است و اعلان‌های پس‌زمینه را با عنوان «یادآوری» دریافت می‌کند.`;
+    } else if (pushHelper.isPushSupported()) {
+      pushBadgeEl.textContent = 'در انتظار ثبت';
+      pushBadgeEl.className = 'rm-badge is-off';
+      pushStatusEl.textContent = 'اعلان مرورگر روشن است؛ یک بار دکمه «ارسال تست اعلان کروم» را بزن یا گزینه را خاموش/روشن کن تا اشتراک Web Push کامل ثبت شود.';
+    } else {
+      pushBadgeEl.textContent = 'فعال (هنگام بازکردن)';
+      pushBadgeEl.className = 'rm-badge is-on';
+      pushStatusEl.textContent = `اعلان هنگام باز کردن سایت روی این مرورگر برای ایمیل مشترک (${savedEmail}) فعال است.`;
     }
-    return `امروز روز «${ev.title}» است.`;
   }
 
-  function maybeNotifyToday() {
-    let enabled = false;
-    try { enabled = localStorage.getItem(PUSH_PREF_KEY) === 'on'; } catch {}
-    if (!enabled || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    const now = new Date();
-    const todayKey = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
-    const todayJ = d2j(g2d(now.getFullYear(), now.getMonth() + 1, now.getDate()));
-    let state = { date: todayKey, ids: [] };
-    try {
-      const saved = JSON.parse(localStorage.getItem(NOTIFIED_LOG_KEY) || 'null');
-      if (saved && saved.date === todayKey && Array.isArray(saved.ids)) state = saved;
-    } catch {}
-    const seen = new Set(state.ids);
-    let changed = false;
-    events.forEach(ev => {
-      if (seen.has(ev.id)) return;
-      const body = todayMessageForEvent(ev, todayJ);
-      if (!body) return;
-      try {
-        new Notification(ev.title, { body, dir: 'rtl', lang: 'fa' });
-        seen.add(ev.id);
-        changed = true;
-      } catch {}
-    });
-    if (changed) {
-      try { localStorage.setItem(NOTIFIED_LOG_KEY, JSON.stringify({ date: todayKey, ids: [...seen] })); } catch {}
-    }
+  async function maybeNotifyToday() {
+    if (!pushHelper) return;
+    await pushHelper.checkAndNotifyToday(events);
   }
 
   async function pullData() {
@@ -367,14 +365,14 @@
       });
     }
     render();
-    maybeNotifyToday();
+    await maybeNotifyToday();
   }
 
   function render() {
     countEl.textContent = `${faDigits(events.length)} رویداد`;
     listEl.replaceChildren();
     if (!memberReady) {
-      listEl.append(el('p', 'rm-empty', 'برای مشاهده و مدیریت یادآوری‌ها، ابتدا وارد حساب مشترک Supabase شو.'));
+      listEl.append(el('p', 'rm-empty', 'برای مشاهده و مدیریت یادآوری‌ها، ابتدا با ایمیل مشترک وارد شو.'));
       return;
     }
     if (!events.length) {
@@ -492,7 +490,7 @@
 
   async function sendTestEmail() {
     if (!memberReady) {
-      announce('برای ارسال ایمیل تست، ابتدا وارد حساب مشترک شو.', true);
+      announce('برای ارسال ایمیل تست، ابتدا با ایمیل مشترک وارد شو.', true);
       authPanel.hidden = false;
       return;
     }
@@ -522,32 +520,83 @@
     }
   }
 
-  // اعلان اختیاری مرورگر (پیش‌فرض خاموش)
+  async function handleSendTestPush() {
+    if (!memberReady || !pushHelper || busy) return;
+    busy = true;
+    sendTestPushBtn.disabled = true;
+    announce('در حال ثبت مرورگر و ارسال تست اعلان کروم…');
+    try {
+      const res = await pushHelper.sendTestPush(client, session);
+      if (!res.ok) {
+        if (res.error === 'denied') {
+          announce('اجازه‌ی اعلان کروم داده نشد. از تنظیمات کنار آدرس سایت اجازه Notifications را فعال کن.', true);
+        } else if (res.error === 'unsupported') {
+          announce('این مرورگر از اعلان Web Push پشتیبانی نمی‌کند.', true);
+        } else {
+          announce('ارسال تست اعلان کروم الان انجام نشد. دوباره تلاش کن.', true);
+        }
+        return;
+      }
+      announce(
+        res.mode === 'web_push'
+          ? 'اعلان تست با عنوان «یادآوری» به این مرورگر کروم ارسال شد! ✨'
+          : 'اعلان تست محلی نمایش داده شد (در صورت پشتیبانی کامل مرورگر، Web Push پس‌زمینه هم فعال می‌شود).'
+      );
+      await updatePushUi();
+    } catch {
+      announce('خطا در ارسال تست اعلان کروم.', true);
+    } finally {
+      busy = false;
+      sendTestPushBtn.disabled = false;
+    }
+  }
+
   function initPushToggle() {
-    let enabled = false;
-    try { enabled = localStorage.getItem(PUSH_PREF_KEY) === 'on'; } catch {}
-    pushToggle.checked = enabled;
     pushToggle.addEventListener('change', async () => {
+      if (!pushHelper) return;
+      if (!memberReady) {
+        pushToggle.checked = false;
+        announce('اول با ایمیل مشترک وارد شو تا اعلان برای این مرورگر ذخیره شود.', true);
+        return;
+      }
       if (!pushToggle.checked) {
-        try { localStorage.setItem(PUSH_PREF_KEY, 'off'); } catch {}
-        announce('اعلان مرورگر خاموش شد.');
+        await pushHelper.unsubscribeAndDelete(client, false);
+        announce('اعلان مرورگر کروم روی این دستگاه خاموش شد و اشتراک آن حذف گردید.');
+        await updatePushUi();
         return;
       }
-      if (typeof Notification === 'undefined') {
-        pushToggle.checked = false;
-        announce('این مرورگر از اعلان Web Push پشتیبانی نمی‌کند.', true);
-        return;
-      }
-      const perm = await Notification.requestPermission();
-      if (perm === 'granted') {
-        try { localStorage.setItem(PUSH_PREF_KEY, 'on'); } catch {}
-        announce('اعلان مرورگر فعال شد (در روز ماه‌گرد، سالگرد، تولد و رویدادهای ماهانه/دستی نمایش داده می‌شود).');
-        maybeNotifyToday();
-      } else {
-        pushToggle.checked = false;
-        announce('اجازه‌ی اعلان مرورگر داده نشد.', true);
+      pushToggle.disabled = true;
+      try {
+        const res = await pushHelper.subscribeAndSave(client, session);
+        if (!res.ok) {
+          pushToggle.checked = false;
+          if (res.reason === 'denied') {
+            announce('اجازه‌ی اعلان در مرورگر داده نشد.', true);
+          } else {
+            announce('این مرورگر از اعلان کروم پشتیبانی نمی‌کند.', true);
+          }
+          return;
+        }
+        announce(
+          res.mode === 'web_push'
+            ? 'اعلان یادآوری در این مرورگر کروم فعال و برای ایمیل مشترک ذخیره شد! ✨'
+            : 'اعلان مرورگر برای زمان باز کردن سایت فعال شد.'
+        );
+        await maybeNotifyToday();
+      } finally {
+        pushToggle.disabled = false;
+        await updatePushUi();
       }
     });
+  }
+
+  function setLockedView(locked) {
+    authPanel.hidden = !locked;
+    authClose.hidden = locked;
+    chromePanel.hidden = locked;
+    toolbarEl.hidden = locked;
+    listSectionEl.hidden = locked;
+    if (locked) addPanel.hidden = true;
   }
 
   async function applySession(nextSession) {
@@ -558,14 +607,16 @@
       syncText.textContent = 'اتصال Supabase در دسترس نیست.';
       openAuthBtn.hidden = true;
       logoutBtn.hidden = true;
+      setLockedView(true);
       render();
       return;
     }
     if (!session) {
-      syncText.textContent = 'برای دیدن و مدیریت یادآوری‌ها وارد حساب مشترک شو.';
-      openAuthBtn.hidden = false;
+      syncText.textContent = 'برای ورود به یادآوری‌ها، ایمیل مشترک را وارد کن.';
+      openAuthBtn.hidden = true;
       logoutBtn.hidden = true;
       events = [];
+      setLockedView(true);
       render();
       return;
     }
@@ -578,16 +629,28 @@
         .eq('workspace_id', WORKSPACE_ID)
         .maybeSingle();
       if (!member) {
-        syncText.textContent = 'این حساب عضو فضای مشترک نیست.';
+        syncText.textContent = 'این ایمیل عضو فضای مشترک نیست.';
+        setAuthError('این ایمیل دسترسی ندارد. لطفاً با ایمیل مشترک وارد شو.');
+        setLockedView(true);
         render();
         return;
       }
       memberReady = true;
+      setAuthError();
+      if (pushHelper) {
+        pushHelper.setSavedEmail(session.user.email || '');
+      }
       syncBar.classList.add('is-connected');
-      syncText.textContent = `متصل به حساب مشترک (${session.user.email})`;
+      syncText.textContent = `متصل به ایمیل مشترک (${session.user.email}) — ذخیره‌شده در این مرورگر`;
+      setLockedView(false);
       await pullData();
+      if (pushHelper) {
+        await pushHelper.syncSubscriptionIfAllowed(client, session);
+      }
+      await updatePushUi();
     } catch {
       syncText.textContent = 'خطا در اتصال به Supabase.';
+      setLockedView(true);
       render();
     }
   }
@@ -607,9 +670,10 @@
   syncRepeatFields();
   addForm.addEventListener('submit', addManualEvent);
   sendTestBtn.addEventListener('click', sendTestEmail);
+  sendTestPushBtn.addEventListener('click', handleSendTestPush);
 
   openAuthBtn.addEventListener('click', () => { authPanel.hidden = false; setAuthError(); authEmail.focus(); });
-  authClose.addEventListener('click', () => { authPanel.hidden = true; setAuthError(); });
+  authClose.addEventListener('click', () => { if (memberReady) { authPanel.hidden = true; setAuthError(); } });
   authForm.addEventListener('submit', async e => {
     e.preventDefault();
     setAuthError();
@@ -618,15 +682,19 @@
       const { error } = await client.auth.signInWithPassword({ email: authEmail.value.trim(), password: authPassword.value });
       if (error) throw error;
       authForm.reset();
-      authPanel.hidden = true;
     } catch {
-      setAuthError('ایمیل یا رمز عبور اشتباه است.');
+      setAuthError('ایمیل مشترک یا رمز عبور اشتباه است.');
     } finally {
       authSubmit.disabled = false;
     }
   });
   logoutBtn.addEventListener('click', async () => {
+    if (pushHelper) {
+      await pushHelper.unsubscribeAndDelete(client, true);
+      pushHelper.clearSavedState();
+    }
     if (client) await client.auth.signOut();
+    announce('از حساب خارج شدی و اعلان کروم این مرورگر لغو شد.');
   });
 
   initPushToggle();
