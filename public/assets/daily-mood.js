@@ -25,10 +25,10 @@
   ];
   const MOOD_MAP = new Map(MOODS.map(m => [m.id, m]));
   const PEOPLE = [
-    { id: 'me', label: 'من' },
-    { id: 'partner', label: 'پارتنرم' }
+    { id: 'me', label: 'ماهی' },
+    { id: 'partner', label: 'کوروش' }
   ];
-  const PERSON_LABEL = { me: 'من', partner: 'پارتنرم' };
+  const PERSON_LABEL = { me: 'ماهی', partner: 'کوروش' };
   const JALALI_MONTHS = [
     'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
     'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
@@ -378,8 +378,8 @@
       const emojis = el('div', 'dm-day-emojis');
       const slotMe = el('span', 'dm-slot' + (meEntry ? '' : ' is-empty'), meEntry ? MOOD_MAP.get(meEntry.mood).emoji : '');
       const slotPartner = el('span', 'dm-slot' + (partnerEntry ? '' : ' is-empty'), partnerEntry ? MOOD_MAP.get(partnerEntry.mood).emoji : '');
-      if (meEntry) slotMe.title = `من: ${MOOD_MAP.get(meEntry.mood).label}`;
-      if (partnerEntry) slotPartner.title = `پارتنرم: ${MOOD_MAP.get(partnerEntry.mood).label}`;
+      if (meEntry) slotMe.title = `ماهی: ${MOOD_MAP.get(meEntry.mood).label}`;
+      if (partnerEntry) slotPartner.title = `کوروش: ${MOOD_MAP.get(partnerEntry.mood).label}`;
       emojis.append(slotMe, slotPartner);
       btn.append(emojis);
 
@@ -459,7 +459,7 @@
       const maxCount = Math.max(1, ...counts.values());
 
       const box = el('div', 'dm-summary-box');
-      box.append(el('h3', '', person.id === 'me' ? 'من' : 'پارتنرم'));
+      box.append(el('h3', '', person.id === 'me' ? 'ماهی' : 'کوروش'));
 
       const parts = MOODS
         .filter(m => counts.get(m.id) > 0)
@@ -521,7 +521,7 @@
     if (!actor) {
       whoPrompt.hidden = false;
       whoPrompt.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      announce('اول انتخاب کن «من» هستی یا «پارتنرم».', true);
+      announce('اول انتخاب کن «ماهی» هستی یا «کوروش».', true);
       return;
     }
     if (!selectedMood) {
