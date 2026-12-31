@@ -1,0 +1,164 @@
+/* ============================================================================
+ * شمارنده‌ی روزهای با هم (Days Together Counter)
+ * هماهنگ با تم شب و کارت‌های شیشه‌ای سایت (صورتی / بنفش / آبی)
+ * ============================================================================ */
+.tc-section {
+  position: relative;
+  z-index: 2;
+  padding-top: calc(max(1.2rem, env(safe-area-inset-top)) + 4.4rem);
+  padding-bottom: 1.4rem;
+}
+
+.tc-card {
+  position: relative;
+  max-width: 720px;
+  margin-inline: auto;
+  padding: clamp(1.35rem, 3.6vw, 2.2rem) clamp(1.2rem, 4vw, 2.4rem);
+  border-radius: 28px;
+  text-align: center;
+  border: 1px solid rgba(255, 179, 207, .24);
+  background:
+    radial-gradient(90% 130% at 80% 10%, rgba(255, 107, 157, .16), transparent 60%),
+    radial-gradient(90% 130% at 15% 95%, rgba(96, 165, 250, .14), transparent 60%),
+    linear-gradient(160deg, rgba(35, 21, 68, .72), rgba(13, 10, 40, .78));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 28px 70px -40px rgba(192, 132, 252, .55), inset 0 1px 0 rgba(255, 255, 255, .1);
+  overflow: hidden;
+}
+
+.tc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--pink-soft);
+  margin-bottom: .55rem;
+}
+
+.tc-kicker .tc-heart {
+  color: var(--pink);
+  display: inline-block;
+}
+
+.tc-main-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: .65rem;
+  flex-wrap: wrap;
+  line-height: 1.15;
+}
+
+.tc-days-num {
+  font-size: clamp(3.3rem, 11vw, 5.4rem);
+  font-weight: 900;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.12;
+  background: linear-gradient(135deg, #fff 0%, #ffb3cf 45%, #c084fc 80%, #93c5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tc-days-num.is-future {
+  font-size: clamp(1.9rem, 6.2vw, 2.8rem);
+  line-height: 1.5;
+}
+
+.tc-days-unit {
+  font-size: clamp(1.15rem, 3vw, 1.55rem);
+  font-weight: 700;
+  color: #f3e8ff;
+}
+
+.tc-breakdown {
+  margin-top: .55rem;
+  font-size: clamp(.98rem, 2.4vw, 1.16rem);
+  font-weight: 600;
+  color: var(--blue-soft);
+  min-height: 1.5em;
+}
+
+.tc-sentence {
+  margin-top: .45rem;
+  font-size: clamp(.92rem, 2.2vw, 1.04rem);
+  color: var(--muted);
+  line-height: 1.85;
+}
+
+.tc-sentence.is-anniversary {
+  color: #fde68a;
+  font-weight: 700;
+}
+
+/* پیام یک‌باره نقاط عطف (۱۰۰، ۲۰۰، ۳۰۰، ۵۰۰، ۱۰۰۰ روز و سالگرد) */
+.tc-milestone {
+  margin-top: .95rem;
+  padding: .65rem 1.05rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  max-width: 100%;
+  font-size: .9rem;
+  font-weight: 700;
+  color: #fff;
+  border: 1px solid rgba(252, 211, 77, .45);
+  background: linear-gradient(135deg, rgba(255, 107, 157, .26), rgba(192, 132, 252, .26));
+  box-shadow: 0 12px 30px -16px rgba(252, 211, 77, .7);
+}
+
+.tc-card.is-celebrating {
+  animation: tc-glow 1.8s ease-out 1;
+}
+
+.tc-card.is-celebrating .tc-milestone {
+  animation: tc-pop .65s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes tc-pop {
+  0% { opacity: 0; transform: translateY(10px) scale(.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes tc-glow {
+  0% { box-shadow: 0 0 0 0 rgba(255, 179, 207, .55), 0 28px 70px -40px rgba(192, 132, 252, .55); }
+  60% { box-shadow: 0 0 0 14px rgba(255, 179, 207, 0), 0 28px 70px -30px rgba(255, 107, 157, .7); }
+  100% { box-shadow: 0 28px 70px -40px rgba(192, 132, 252, .55); }
+}
+
+.tc-section [hidden] { display: none !important; }
+
+/* کاهش فاصله اضافی بین شمارنده و بخش قهرمان زیر آن */
+.tc-section + .hero {
+  padding-top: clamp(1.8rem, 4.5vw, 3.2rem);
+  min-height: auto;
+}
+
+/* هماهنگی فاصله با هدر در موبایل */
+@media (max-width: 640px) {
+  .tc-section {
+    padding-top: calc(max(1.05rem, env(safe-area-inset-top)) + 5.2rem);
+    padding-bottom: .9rem;
+  }
+  .tc-card {
+    border-radius: 22px;
+    padding: 1.25rem 1rem;
+  }
+  .tc-milestone {
+    border-radius: 16px;
+    font-size: .84rem;
+    line-height: 1.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-card.is-celebrating,
+  .tc-card.is-celebrating .tc-milestone {
+    animation: none;
+  }
+}
