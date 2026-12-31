@@ -372,6 +372,7 @@
 
       const btn = el('button', 'dm-day' + (iso === today ? ' is-today' : '') + (iso === selectedDate ? ' is-selected' : ''));
       btn.type = 'button';
+      btn.dataset.gsDate = iso;
       btn.setAttribute('aria-label', `${fa(jd)} ${JALALI_MONTHS[viewJM - 1]} ${fa(viewJY)}`);
       btn.append(el('span', 'dm-day-num', fa(jd)));
 
@@ -409,6 +410,7 @@
     dayItems.forEach(item => {
       const m = MOOD_MAP.get(item.mood);
       const card = el('article', 'dm-entry');
+      card.dataset.gsDate = item.date;
 
       const top = el('div', 'dm-entry-top');
       const who = el('div', 'dm-entry-who');
@@ -513,6 +515,9 @@
     saveLocalEntries(entries);
     loadFormFor(formDate);
     renderAll();
+    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('gs:data-changed'));
+    }
   }
 
   async function saveEntry(event) {
@@ -890,6 +895,17 @@
     setBusy(false);
     showLocalMode();
     announce('از حساب خارج شدی؛ داده‌های محلی همچنان در این مرورگر هستند.');
+  });
+
+  window.addEventListener('gs:navigate', e => {
+    const val = e?.detail?.value;
+    if (e?.detail?.param !== 'gs_date' || !/^\d{4}-\d{2}-\d{2}$/.test(String(val || ''))) return;
+    const p = parseIso(val);
+    const j = toJalali(p.y, p.m, p.d);
+    viewJY = j.jy;
+    viewJM = j.jm;
+    selectedDate = val;
+    renderAll();
   });
 
   // ---------- شروع ----------

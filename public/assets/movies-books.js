@@ -183,6 +183,9 @@
   }
   function saveLocal(list) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
+    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('gs:data-changed'));
+    }
   }
 
   function isValidItem(x) {
@@ -428,6 +431,7 @@
   }
   function buildCard(item) {
     const card = el('article', `mb-card by-${item.addedBy}`);
+    card.dataset.gsId = String(item.id);
     const top = el('div', 'mb-card-top');
     const badges = el('div', 'mb-badges');
     badges.append(

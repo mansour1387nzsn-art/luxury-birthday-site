@@ -437,6 +437,7 @@
 
   function renderEntry(entry) {
     const article = el('article', 'nb-entry' + (entry.done ? ' is-done' : ''));
+    article.dataset.gsId = String(entry.id);
     if (kind === 'wishes') {
       const label = el('label', 'nb-wish-check');
       const check = el('input');

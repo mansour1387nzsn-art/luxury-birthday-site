@@ -109,6 +109,9 @@
   }
   function saveLocal(list) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
+    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('gs:data-changed'));
+    }
   }
 
   function isValidRule(r) {
@@ -339,6 +342,7 @@
     const isArchived = rule.status === 'archived';
     const isProposed = rule.status === 'proposed';
     const card = el('article', 'or-card' + (rule.writer === 'kurosh' ? ' by-kurosh' : '') + (isProposed ? ' is-proposed' : '') + (isArchived ? ' is-archived' : ''));
+    card.dataset.gsId = String(rule.id);
 
     // هدر کارت: شماره، نویسنده، تاریخ، وضعیت، و دکمه‌های بالا/پایین
     const top = el('div', 'or-card-top');
