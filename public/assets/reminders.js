@@ -2,7 +2,7 @@
  * یادآوری‌ها (Reminders) — صفحه کلاینت بدون هیچ کلید یا ایمیل محرمانه
  * - خواندن رویدادها از public.events و آخرین ارسال از public.reminder_log
  * - محاسبه دقیق تاریخ بعدی میلادی با تبدیل تقویم جلالی <-> میلادی و کبیسه
- * - افزودن رویداد دستی («هر سال» / «هر ماه» / «یک بار») و دکمه «ارسال تست به ایمیل مشترک»
+ * - افزودن رویداد دستی («هر سال» / «هر ماه» / «هر ۴۰ روز یک بار» / «یک بار») و دکمه «ارسال تست به ایمیل مشترک»
  * - اعلان مرورگر اختیاری (پیش‌فرض خاموش) در روز رویدادهای ماه‌گرد، ماهانه، سالگرد، تولد و دستی
  * ============================================================================ */
 (() => {
@@ -24,12 +24,14 @@
     if (isMonthiversary(ev)) return '🌙 ماه‌گرد';
     if (isBackupEvent(ev)) return '🛡️ ماهانه';
     if (ev.type === 'monthly') return '🔁 هر ماه';
+    if (ev.interval_days) return `🔁 هر ${faDigits(ev.interval_days)} روز`;
     if (ev.type === 'anniversary') return '💍 سالگرد';
     if (ev.type === 'birthday') return '🎂 تولد';
     return '📌 دستی';
   };
   const repeatLabelForEvent = ev => {
     if (ev.type === 'monthly') return 'هر ماه';
+    if (ev.interval_days) return `هر ${faDigits(ev.interval_days)} روز یک بار`;
     return ev.is_recurring ? 'هر سال' : 'یک بار';
   };
 
@@ -143,6 +145,18 @@
       return null;
     }
 
+    if (ev.interval_days && ev.interval_days > 0 && ev.start_year && ev.persian_month) {
+      const anchorDay = Math.min(ev.persian_day, jalaliMonthLength(ev.start_year, ev.persian_month));
+      const anchorJdn = j2d(ev.start_year, ev.persian_month, anchorDay);
+      let nextJdn = anchorJdn;
+      if (todayJdn > anchorJdn) {
+        const rem = (todayJdn - anchorJdn) % ev.interval_days;
+        nextJdn = rem === 0 ? todayJdn : todayJdn + (ev.interval_days - rem);
+      }
+      const g = d2g(nextJdn);
+      return new Date(g.gy, g.gm - 1, g.gd, 12, 0, 0);
+    }
+
     if (!ev.persian_month) return null;
     if (!ev.is_recurring && ev.start_year) {
       const day = Math.min(ev.persian_day, jalaliMonthLength(ev.start_year, ev.persian_month));
@@ -168,6 +182,9 @@
   function formatEventJalali(ev) {
     if (ev.type === 'monthly') {
       return `روز ${faDigits(ev.persian_day)} هر ماه${ev.start_year && ev.start_month ? ` (شروع از ${faDigits(ev.start_year)}/${faDigits(pad2(ev.start_month))}/${faDigits(pad2(ev.persian_day))})` : ''}`;
+    }
+    if (ev.interval_days && ev.interval_days > 0 && ev.start_year && ev.persian_month) {
+      return `شروع از ${faDigits(ev.persian_day)} ${MONTHS_FA[ev.persian_month - 1]} ${faDigits(ev.start_year)} (هر ${faDigits(ev.interval_days)} روز)`;
     }
     const base = `${faDigits(ev.persian_day)} ${MONTHS_FA[(ev.persian_month || 1) - 1]}`;
     if (!ev.is_recurring && ev.start_year) return `${base} ${faDigits(ev.start_year)} (یک بار)`;
@@ -239,6 +256,20 @@
       newYearLabel.textContent = 'سال شروع (اختیاری)';
       newYear.required = false;
       newDayLabel.textContent = 'روز ماه (۱ تا ۳۱)';
+      repeatHint.textContent = 'در تکرار ماهانه، یادآوری در همین روز از هر ماه می‌آید (برای روز ۳۱ یا ۳۰ در ماه‌های کوتاه‌تر، آخرین روز ماه). سال شروع اختیاری است و در صورت خالی‌ماندن از همین ماه شروع می‌شود.';
+      repeatHint.hidden = false;
+    } else if (mode === 'every_40_days') {
+      const now = new Date();
+      const todayJ = d2j(g2d(now.getFullYear(), now.getMonth() + 1, now.getDate()));
+      newMonthField.hidden = false;
+      newMonth.required = true;
+      newYearLabel.textContent = 'سال شروع (الزامی)';
+      newYear.required = true;
+      newDayLabel.textContent = 'روز شروع';
+      if (!newYear.value) newYear.value = String(todayJ.jy);
+      if (!newDay.value) newDay.value = String(todayJ.jd);
+      if (!newMonth.dataset.userPicked) newMonth.value = String(todayJ.jm);
+      repeatHint.textContent = 'این رویداد دقیقاً هر ۴۰ روز یک بار از تاریخ شروع انتخاب‌شده تکرار و یادآوری می‌شود.';
       repeatHint.hidden = false;
     } else if (mode === 'once') {
       newMonthField.hidden = false;
@@ -273,6 +304,12 @@
         return `امروز ماه‌گردتونه. ${faDigits(months)} ماه از ${faDigits(startY)}/${faDigits(pad2(startM))}/${faDigits(pad2(ev.persian_day))} گذشته.`;
       }
       return months >= 0 ? `امروز روز «${ev.title}» است.` : null;
+    }
+    if (ev.interval_days && ev.interval_days > 0 && ev.start_year && ev.persian_month) {
+      const anchorDay = Math.min(ev.persian_day, jalaliMonthLength(ev.start_year, ev.persian_month));
+      const diff = j2d(todayJ.jy, todayJ.jm, todayJ.jd) - j2d(ev.start_year, ev.persian_month, anchorDay);
+      if (diff < 0 || diff % ev.interval_days !== 0) return null;
+      return `امروز روز «${ev.title}» است.`;
     }
     if (ev.persian_month !== todayJ.jm || ev.persian_day !== todayJ.jd) return null;
     if (!ev.is_recurring && ev.start_year && ev.start_year !== todayJ.jy) return null;
@@ -318,7 +355,7 @@
 
   async function pullData() {
     const [evRes, logRes] = await Promise.all([
-      client.from('events').select('id,title,type,persian_month,persian_day,start_year,start_month,birth_year,is_recurring,created_at').eq('workspace_id', WORKSPACE_ID).order('type', { ascending: true }),
+      client.from('events').select('id,title,type,persian_month,persian_day,start_year,start_month,birth_year,is_recurring,interval_days,created_at').eq('workspace_id', WORKSPACE_ID).order('type', { ascending: true }),
       client.from('reminder_log').select('event_id,send_date,type,sent_at').eq('workspace_id', WORKSPACE_ID).order('sent_at', { ascending: false })
     ]);
     if (evRes.error) throw evRes.error;
@@ -402,9 +439,10 @@
     e.preventDefault();
     if (!memberReady || busy) return;
     const title = newTitle.value.trim();
-    const repeat = newRepeat.value; // 'yearly' | 'monthly' | 'once'
+    const repeat = newRepeat.value; // 'yearly' | 'monthly' | 'every_40_days' | 'once'
     const isMonthly = repeat === 'monthly';
-    const isRecurring = repeat === 'yearly' || isMonthly;
+    const isInterval40 = repeat === 'every_40_days';
+    const isRecurring = repeat === 'yearly' || isMonthly || isInterval40;
     const yearRaw = newYear.value ? Number(newYear.value) : null;
     const month = isMonthly ? null : Number(newMonth.value);
     const day = Number(newDay.value);
@@ -412,8 +450,8 @@
       announce('لطفاً عنوان و تاریخ شمسی معتبر وارد کن.', true);
       return;
     }
-    if (repeat === 'once' && !yearRaw) {
-      announce('برای رویداد «یک بار»، سال شمسی الزامی است.', true);
+    if ((repeat === 'once' || isInterval40) && !yearRaw) {
+      announce(isInterval40 ? 'برای تکرار «هر ۴۰ روز یک بار»، سال شروع الزامی است.' : 'برای رویداد «یک بار»، سال شمسی الزامی است.', true);
       newYear.focus();
       return;
     }
@@ -434,15 +472,17 @@
         persian_day: day,
         start_year: startYear,
         start_month: startMonth,
+        interval_days: isInterval40 ? 40 : null,
         is_recurring: isRecurring
       });
       if (error) throw error;
       addForm.reset();
+      delete newMonth.dataset.userPicked;
       syncRepeatFields();
       addPanel.hidden = true;
       toggleAddBtn.setAttribute('aria-expanded', 'false');
       await pullData();
-      announce(isMonthly ? 'رویداد ماهانه ذخیره شد.' : 'رویداد دستی ذخیره شد.');
+      announce(isInterval40 ? 'رویداد هر ۴۰ روز یک بار ذخیره شد.' : isMonthly ? 'رویداد ماهانه ذخیره شد.' : 'رویداد دستی ذخیره شد.');
     } catch {
       announce('ذخیره رویداد الان ممکن نشد.', true);
     } finally {
@@ -562,6 +602,7 @@
     addPanel.hidden = true;
     toggleAddBtn.setAttribute('aria-expanded', 'false');
   });
+  newMonth.addEventListener('change', () => { newMonth.dataset.userPicked = '1'; });
   newRepeat.addEventListener('change', syncRepeatFields);
   syncRepeatFields();
   addForm.addEventListener('submit', addManualEvent);
