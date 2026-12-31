@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0726">
+  <script>(function(){try{var k=localStorage.getItem('mahdieh-theme-v1')||'dark',m={rose:'#FFF6F7','paris-night':'#1B1424','desert-sunset':'#FFF4E6',rainforest:'#111A16','calm-ocean':'#EEF6FA','autumn-cafe':'#F7F0E8','neon-city':'#0B0B14',galaxy:'#0D1330',lilac:'#F6F2FB','luxury-gold':'#0F0F0F',light:'#f8f3ff',dark:'#07061a'},l={rose:1,'desert-sunset':1,'calm-ocean':1,'autumn-cafe':1,lilac:1,light:1},r=k==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):(m[k]?k:'dark'),d=document.documentElement;d.setAttribute('data-theme',r);d.setAttribute('data-theme-mode',l[r]?'light':'dark');d.setAttribute('data-theme-pref',k);var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.setAttribute('content',m[r]);}catch(e){}})();</script>
+  <title>یادآوری‌ها · مهدیه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/reminders.css">
+  <link rel="stylesheet" href="/assets/global-search.css">
+  <link rel="stylesheet" href="/assets/themes.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" defer></script>
+  <script src="/assets/supabase.js" defer></script>
+  <script src="/assets/stars.js" defer></script>
+  <script src="/assets/reminders.js" defer></script>
+  <script src="/assets/global-search.js" defer></script>
+  <script src="/assets/themes.js" defer></script>
+  <script src="/assets/music.js" defer></script>
+</head>
+<body class="rm-page" data-page="reminders">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <main class="rm-wrap">
+    <header class="rm-nav">
+      <a class="pill" href="/#notebooks">→ بازگشت به خانه</a>
+      <nav aria-label="بخش‌های سایت">
+        <a href="/reminders" aria-current="page">یادآوری‌ها</a>
+        <a href="/movies-books">فیلم و کتاب</a>
+        <a href="/shared-playlist">پلی‌لیست ما</a>
+        <a href="/our-rules">قانون‌هامون</a>
+        <a href="/daily-mood">مود روزانه</a>
+      </nav>
+    </header>
+
+    <div class="rm-heading">
+      <span class="rm-symbol" aria-hidden="true">🔔</span>
+      <p class="rm-kicker">ارسال خودکار ساعت ۹ صبح به وقت تهران</p>
+      <h1 class="grad-text">یادآوری‌ها</h1>
+      <p>ماه‌گرد، سالگرد، تولدها و مناسبت‌های دستی شما بدون نیاز به نگه‌داشتن جزئیات شخصی، سر وقت به ایمیل مشترک یادآوری می‌شوند.</p>
+      <div class="divider" aria-hidden="true"></div>
+    </div>
+
+    <!-- نوار وضعیت نشست Supabase -->
+    <div id="rm-sync-bar" class="rm-sync-bar">
+      <div class="rm-sync-info">
+        <span class="rm-sync-dot" aria-hidden="true"></span>
+        <span id="rm-sync-text">در حال بررسی اتصال…</span>
+      </div>
+      <div>
+        <button type="button" class="rm-chip-btn is-accent" id="rm-open-auth" hidden>ورود</button>
+        <button type="button" class="rm-chip-btn" id="rm-logout" hidden>خروج</button>
+      </div>
+    </div>
+
+    <div id="rm-status" role="status" aria-live="polite"></div>
+
+    <!-- فرم ورود اختیاری -->
+    <section id="rm-auth-panel" class="rm-panel rm-auth" aria-labelledby="rm-auth-heading" hidden>
+      <h2 id="rm-auth-heading">ورود به حساب مشترک Supabase</h2>
+      <p class="rm-sub">برای مشاهده رویدادها، افزودن رویداد دستی و ارسال ایمیل تست وارد شو.</p>
+      <form id="rm-auth-form">
+        <label for="rm-auth-email">ایمیل</label>
+        <input id="rm-auth-email" type="email" autocomplete="email" dir="ltr" required placeholder="you@example.com">
+        <label for="rm-auth-password">رمز عبور</label>
+        <input id="rm-auth-password" type="password" autocomplete="current-password" dir="ltr" required placeholder="••••••••">
+        <p id="rm-auth-error" class="rm-auth-error" role="alert" hidden></p>
+        <div class="rm-form-actions">
+          <button type="submit" class="btn" id="rm-auth-submit">ورود</button>
+          <button type="button" class="btn btn-ghost" id="rm-auth-close">بستن</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ابزارهای اصلی: ارسال تست ایمیل + افزودن رویداد دستی + اعلان مرورگر اختیاری -->
+    <section class="rm-panel rm-toolbar" aria-label="مدیریت یادآوری‌ها">
+      <div class="rm-toolbar-actions">
+        <button type="button" class="btn" id="rm-toggle-add" aria-expanded="false" aria-controls="rm-add-panel">+ افزودن رویداد دستی</button>
+        <button type="button" class="rm-chip-btn is-accent" id="rm-send-test">✉ ارسال تست به ایمیل مشترک</button>
+      </div>
+      <label class="rm-push-row" for="rm-push-toggle">
+        <input id="rm-push-toggle" type="checkbox">
+        <span>اعلان مرورگر (اختیاری — پیش‌فرض خاموش)</span>
+      </label>
+    </section>
+
+    <!-- فرم افزودن رویداد دستی -->
+    <section id="rm-add-panel" class="rm-panel" aria-labelledby="rm-add-heading" hidden>
+      <h2 id="rm-add-heading">افزودن رویداد دستی</h2>
+      <form id="rm-add-form">
+        <div class="rm-form-grid">
+          <div class="rm-field rm-span-2">
+            <label for="rm-new-title">عنوان رویداد (الزامی)</label>
+            <input id="rm-new-title" type="text" maxlength="120" required placeholder="مثلاً: اولین سفرمون یا شام سالگرد">
+          </div>
+          <div class="rm-field">
+            <label for="rm-new-year">سال شمسی (برای یک بار الزامی)</label>
+            <input id="rm-new-year" type="number" min="1380" max="1500" placeholder="مثلاً: ۱۴۰۵">
+          </div>
+          <div class="rm-field">
+            <label for="rm-new-month">ماه شمسی</label>
+            <select id="rm-new-month"></select>
+          </div>
+          <div class="rm-field">
+            <label for="rm-new-day">روز شمسی</label>
+            <input id="rm-new-day" type="number" min="1" max="31" required placeholder="مثلاً: ۱۵">
+          </div>
+          <div class="rm-field">
+            <label for="rm-new-repeat">تکرار</label>
+            <select id="rm-new-repeat">
+              <option value="yearly">هر سال</option>
+              <option value="once">یک بار</option>
+            </select>
+          </div>
+        </div>
+        <div class="rm-form-actions">
+          <button type="submit" class="btn" id="rm-add-save">ذخیره رویداد</button>
+          <button type="button" class="btn btn-ghost" id="rm-add-cancel">بستن</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- فهرست رویدادها با تاریخ شمسی، تاریخ بعدی میلادی و آخرین ارسال -->
+    <section class="rm-section" aria-labelledby="rm-list-heading">
+      <div class="rm-section-head">
+        <h2 id="rm-list-heading">رویدادهای ثبت‌شده</h2>
+        <span id="rm-count">۰ رویداد</span>
+      </div>
+      <div id="rm-list" class="rm-grid"></div>
+    </section>
+
+    <section class="rm-panel rm-privacy-note">
+      <h3>حریم خصوصی ایمیل‌ها</h3>
+      <p class="rm-sub">متغیرهای ایمیل و کلید Resend فقط سمت سرور (Supabase Secrets) نگه داشته می‌شوند و هیچ‌وقت در کد صفحه نمی‌آیند. ایمیل‌های یادآوری فقط متن کوتاه مناسبت را دارند و شامل یادداشت، امتیاز یا جزئیات قرار نیستند.</p>
+    </section>
+  </main>
+
+  <noscript><p style="text-align:center;padding:2rem;color:#fff">برای استفاده از یادآوری‌ها، جاوااسکریپت باید فعال باشد.</p></noscript>
+</body>
+</html>

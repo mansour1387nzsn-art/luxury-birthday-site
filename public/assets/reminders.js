@@ -1,0 +1,486 @@
+/* ============================================================================
+ * یادآوری‌ها (Reminders) — صفحه کلاینت بدون هیچ کلید یا ایمیل محرمانه
+ * - خواندن رویدادها از public.events و آخرین ارسال از public.reminder_log
+ * - محاسبه دقیق تاریخ بعدی میلادی با تبدیل تقویم جلالی <-> میلادی و کبیسه
+ * - افزودن رویداد دستی («یک بار» / «هر سال») و دکمه «ارسال تست به ایمیل مشترک»
+ * - اعلان مرورگر اختیاری (پیش‌فرض خاموش)
+ * ============================================================================ */
+(() => {
+  'use strict';
+  if (document.body.dataset.page !== 'reminders') return;
+
+  const WORKSPACE_ID = window.SUPABASE_WORKSPACE_ID || 'e1888a78-3bce-4dd3-873a-a7cd1d88cf08';
+  const PUSH_PREF_KEY = 'mahdieh-reminders-push-v1';
+  const MONTHS_FA = [
+    'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+    'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+  ];
+  const TYPE_LABEL = {
+    monthly: 'ماه‌گرد',
+    anniversary: 'سالگرد',
+    birthday: 'تولد',
+    manual: 'دستی'
+  };
+  const TYPE_ICON = {
+    monthly: '🌙',
+    anniversary: '💍',
+    birthday: '🎂',
+    manual: '📌'
+  };
+
+  // ---------- تبدیل دقیق تقویم میلادی <-> جلالی ----------
+  const div = (a, b) => Math.trunc(a / b);
+  const mod = (a, b) => a - Math.trunc(a / b) * b;
+
+  function jalCal(jy) {
+    const breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+    const gy = jy + 621;
+    let leapJ = -14;
+    let jp = breaks[0];
+    let jump = 0;
+    for (let i = 1; i < breaks.length; i++) {
+      const jm = breaks[i];
+      jump = jm - jp;
+      if (jy < jm) break;
+      leapJ = leapJ + div(jump, 33) * 8 + div(mod(jump, 33), 4);
+      jp = jm;
+    }
+    let n = jy - jp;
+    leapJ = leapJ + div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+    if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+    const leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+    const march = 20 + leapJ - leapG;
+    if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+    let leap = mod(mod(n + 1, 33) - 1, 4);
+    if (leap === -1) leap = 4;
+    return { leap, gy, march };
+  }
+  function g2d(gy, gm, gd) {
+    let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4)
+      + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+    d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+    return d;
+  }
+  function d2g(jdn) {
+    let j = 4 * jdn + 139361631;
+    j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+    const i = div(mod(j, 1461), 4) * 5 + 308;
+    const gd = div(mod(i, 153), 5) + 1;
+    const gm = mod(div(i, 153), 12) + 1;
+    const gy = div(j, 1461) - 100100 + div(8 - gm, 6);
+    return { gy, gm, gd };
+  }
+  function j2d(jy, jm, jd) {
+    const r = jalCal(jy);
+    return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+  }
+  function d2j(jdn) {
+    const gy = d2g(jdn).gy;
+    let jy = gy - 621;
+    const r = jalCal(jy);
+    const jdn1f = g2d(gy, 3, r.march);
+    let k = jdn - jdn1f;
+    let jm, jd;
+    if (k >= 0) {
+      if (k <= 185) { jm = 1 + div(k, 31); jd = mod(k, 31) + 1; return { jy, jm, jd }; }
+      k -= 186;
+    } else {
+      jy -= 1;
+      k += 179;
+      if (r.leap === 1) k += 1;
+    }
+    jm = 7 + div(k, 30);
+    jd = mod(k, 30) + 1;
+    return { jy, jm, jd };
+  }
+  function jalaliMonthLength(jy, jm) {
+    if (jm <= 6) return 31;
+    if (jm <= 11) return 30;
+    return jalCal(jy).leap === 0 ? 30 : 29;
+  }
+
+  const faDigits = v => String(v).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  const pad2 = n => String(n).padStart(2, '0');
+  const faDateTime = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium', timeStyle: 'short' });
+  const gregFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, value) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (value !== undefined) n.textContent = value;
+    return n;
+  };
+
+  /** محاسبه تاریخ بعدی میلادی برای هر رویداد بر اساس تاریخ امروز */
+  function nextGregorianDate(ev) {
+    const now = new Date();
+    const todayJdn = g2d(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const todayJ = d2j(todayJdn);
+
+    if (ev.type === 'monthly') {
+      let jy = todayJ.jy;
+      let jm = todayJ.jm;
+      const startKey = (ev.start_year || 1405) * 100 + (ev.start_month || 8);
+      for (let i = 0; i < 24; i++) {
+        const day = Math.min(ev.persian_day, jalaliMonthLength(jy, jm));
+        const jdn = j2d(jy, jm, day);
+        if (jdn >= todayJdn && jy * 100 + jm >= startKey) {
+          const g = d2g(jdn);
+          return new Date(g.gy, g.gm - 1, g.gd, 12, 0, 0);
+        }
+        jm++;
+        if (jm > 12) { jm = 1; jy++; }
+      }
+      return null;
+    }
+
+    if (!ev.persian_month) return null;
+    if (!ev.is_recurring && ev.start_year) {
+      const day = Math.min(ev.persian_day, jalaliMonthLength(ev.start_year, ev.persian_month));
+      const g = d2g(j2d(ev.start_year, ev.persian_month, day));
+      return new Date(g.gy, g.gm - 1, g.gd, 12, 0, 0);
+    }
+
+    let jy = todayJ.jy;
+    const minYear = ev.type === 'anniversary' && ev.start_year ? ev.start_year + 1 : jy;
+    if (jy < minYear) jy = minYear;
+    for (let i = 0; i < 5; i++) {
+      const day = Math.min(ev.persian_day, jalaliMonthLength(jy, ev.persian_month));
+      const jdn = j2d(jy, ev.persian_month, day);
+      if (jdn >= todayJdn) {
+        const g = d2g(jdn);
+        return new Date(g.gy, g.gm - 1, g.gd, 12, 0, 0);
+      }
+      jy++;
+    }
+    return null;
+  }
+
+  function formatEventJalali(ev) {
+    if (ev.type === 'monthly') {
+      return `روز ${faDigits(ev.persian_day)} هر ماه${ev.start_year && ev.start_month ? ` (شروع از ${faDigits(ev.start_year)}/${faDigits(pad2(ev.start_month))}/${faDigits(pad2(ev.persian_day))})` : ''}`;
+    }
+    const base = `${faDigits(ev.persian_day)} ${MONTHS_FA[(ev.persian_month || 1) - 1]}`;
+    if (!ev.is_recurring && ev.start_year) return `${base} ${faDigits(ev.start_year)} (یک بار)`;
+    if (ev.birth_year) return `${base} ${faDigits(ev.birth_year)}`;
+    if (ev.start_year) return `${base} (شروع ${faDigits(ev.start_year)})`;
+    return base;
+  }
+
+  // ---------- ارجاع به المان‌ها ----------
+  const client = window.supabaseClient;
+  const syncBar = $('rm-sync-bar');
+  const syncText = $('rm-sync-text');
+  const openAuthBtn = $('rm-open-auth');
+  const logoutBtn = $('rm-logout');
+  const authPanel = $('rm-auth-panel');
+  const authForm = $('rm-auth-form');
+  const authEmail = $('rm-auth-email');
+  const authPassword = $('rm-auth-password');
+  const authError = $('rm-auth-error');
+  const authSubmit = $('rm-auth-submit');
+  const authClose = $('rm-auth-close');
+  const statusEl = $('rm-status');
+
+  const toggleAddBtn = $('rm-toggle-add');
+  const addPanel = $('rm-add-panel');
+  const addForm = $('rm-add-form');
+  const addCancelBtn = $('rm-add-cancel');
+  const newTitle = $('rm-new-title');
+  const newYear = $('rm-new-year');
+  const newMonth = $('rm-new-month');
+  const newDay = $('rm-new-day');
+  const newRepeat = $('rm-new-repeat');
+  const sendTestBtn = $('rm-send-test');
+  const pushToggle = $('rm-push-toggle');
+  const countEl = $('rm-count');
+  const listEl = $('rm-list');
+
+  let session = null;
+  let memberReady = false;
+  let events = [];
+  let lastSentByEvent = new Map();
+  let busy = false;
+
+  MONTHS_FA.forEach((m, i) => {
+    const opt = document.createElement('option');
+    opt.value = String(i + 1);
+    opt.textContent = m;
+    newMonth.append(opt);
+  });
+
+  function announce(msg, isError = false) {
+    statusEl.textContent = msg;
+    statusEl.dataset.error = String(isError);
+  }
+  function setAuthError(msg = '') {
+    authError.textContent = msg;
+    authError.hidden = !msg;
+  }
+
+  async function pullData() {
+    const [evRes, logRes] = await Promise.all([
+      client.from('events').select('id,title,type,persian_month,persian_day,start_year,start_month,birth_year,is_recurring,created_at').eq('workspace_id', WORKSPACE_ID).order('type', { ascending: true }),
+      client.from('reminder_log').select('event_id,send_date,type,sent_at').eq('workspace_id', WORKSPACE_ID).order('sent_at', { ascending: false })
+    ]);
+    if (evRes.error) throw evRes.error;
+    events = evRes.data || [];
+    lastSentByEvent = new Map();
+    if (!logRes.error && Array.isArray(logRes.data)) {
+      logRes.data.forEach(row => {
+        if (!lastSentByEvent.has(row.event_id)) lastSentByEvent.set(row.event_id, row);
+      });
+    }
+    render();
+  }
+
+  function render() {
+    countEl.textContent = `${faDigits(events.length)} رویداد`;
+    listEl.replaceChildren();
+    if (!memberReady) {
+      listEl.append(el('p', 'rm-empty', 'برای مشاهده و مدیریت یادآوری‌ها، ابتدا وارد حساب مشترک Supabase شو.'));
+      return;
+    }
+    if (!events.length) {
+      listEl.append(el('p', 'rm-empty', 'هنوز رویدادی ثبت نشده است.'));
+      return;
+    }
+
+    events.forEach(ev => {
+      const card = el('article', 'rm-card');
+      const top = el('div', 'rm-card-top');
+      top.append(
+        el('span', 'rm-badge', `${TYPE_ICON[ev.type] || '📌'} ${TYPE_LABEL[ev.type] || ev.type}`),
+        el('span', 'rm-sub', ev.is_recurring ? 'تکرارشونده' : 'یک بار')
+      );
+      card.append(top, el('h3', 'rm-card-title', ev.title));
+
+      const meta = el('div', 'rm-meta-list');
+      const jLine = el('p', '');
+      jLine.append(document.createTextNode('تاریخ شمسی: '), el('strong', '', formatEventJalali(ev)));
+      meta.append(jLine);
+
+      const nextG = nextGregorianDate(ev);
+      const gLine = el('p', '');
+      gLine.append(document.createTextNode('تاریخ بعدی میلادی: '), el('strong', 'en', nextG ? gregFmt.format(nextG) : 'گذشته'));
+      meta.append(gLine);
+
+      const lastLog = lastSentByEvent.get(ev.id);
+      const sLine = el('p', '');
+      sLine.append(
+        document.createTextNode('آخرین ارسال: '),
+        el('strong', '', lastLog ? faDateTime.format(new Date(lastLog.sent_at)) : 'هنوز ارسال نشده')
+      );
+      meta.append(sLine);
+      card.append(meta);
+
+      if (ev.type === 'manual') {
+        const del = el('button', 'rm-chip-btn is-danger', 'حذف رویداد');
+        del.type = 'button';
+        del.addEventListener('click', () => deleteEvent(ev));
+        card.append(del);
+      }
+      listEl.append(card);
+    });
+  }
+
+  async function deleteEvent(ev) {
+    if (busy || !memberReady) return;
+    busy = true;
+    try {
+      const { error } = await client.from('events').delete().eq('id', ev.id);
+      if (error) throw error;
+      await pullData();
+      announce('رویداد حذف شد.');
+    } catch {
+      announce('حذف رویداد الان ممکن نشد.', true);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function addManualEvent(e) {
+    e.preventDefault();
+    if (!memberReady || busy) return;
+    const title = newTitle.value.trim();
+    const isRecurring = newRepeat.value === 'yearly';
+    const yearRaw = newYear.value ? Number(newYear.value) : null;
+    const month = Number(newMonth.value);
+    const day = Number(newDay.value);
+    if (!title || !month || day < 1 || day > 31) {
+      announce('لطفاً عنوان و تاریخ شمسی معتبر وارد کن.', true);
+      return;
+    }
+    if (!isRecurring && !yearRaw) {
+      announce('برای رویداد «یک بار»، سال شمسی الزامی است.', true);
+      newYear.focus();
+      return;
+    }
+    busy = true;
+    try {
+      const { error } = await client.from('events').insert({
+        workspace_id: WORKSPACE_ID,
+        author_id: session.user.id,
+        title,
+        type: 'manual',
+        persian_month: month,
+        persian_day: day,
+        start_year: yearRaw,
+        is_recurring: isRecurring
+      });
+      if (error) throw error;
+      addForm.reset();
+      addPanel.hidden = true;
+      toggleAddBtn.setAttribute('aria-expanded', 'false');
+      await pullData();
+      announce('رویداد دستی ذخیره شد.');
+    } catch {
+      announce('ذخیره رویداد الان ممکن نشد.', true);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function sendTestEmail() {
+    if (!memberReady) {
+      announce('برای ارسال ایمیل تست، ابتدا وارد حساب مشترک شو.', true);
+      authPanel.hidden = false;
+      return;
+    }
+    if (busy) return;
+    busy = true;
+    sendTestBtn.disabled = true;
+    announce('در حال ارسال ایمیل تست…');
+    try {
+      const { data, error } = await client.functions.invoke('send-reminders', {
+        body: { action: 'test' }
+      });
+      if (error || data?.error) {
+        const errCode = data?.error || '';
+        if (errCode === 'missing_secrets' || /503/.test(String(error?.message || ''))) {
+          announce('تنظیمات Resend (RESEND_API_KEY / SHARED_EMAIL / FROM_EMAIL) هنوز در Supabase Secrets ثبت نشده‌اند.', true);
+        } else {
+          announce('ارسال ایمیل تست انجام نشد. وضعیت secretهای Resend و دامنه‌ی فرستنده را در Supabase بررسی کن.', true);
+        }
+        return;
+      }
+      announce('ایمیل تست با موفقیت به ایمیل مشترک ارسال شد! ✨');
+    } catch {
+      announce('ارتباط با تابع ارسال یادآوری برقرار نشد.', true);
+    } finally {
+      busy = false;
+      sendTestBtn.disabled = false;
+    }
+  }
+
+  // اعلان اختیاری مرورگر (پیش‌فرض خاموش)
+  function initPushToggle() {
+    let enabled = false;
+    try { enabled = localStorage.getItem(PUSH_PREF_KEY) === 'on'; } catch {}
+    pushToggle.checked = enabled;
+    pushToggle.addEventListener('change', async () => {
+      if (!pushToggle.checked) {
+        try { localStorage.setItem(PUSH_PREF_KEY, 'off'); } catch {}
+        announce('اعلان مرورگر خاموش شد.');
+        return;
+      }
+      if (typeof Notification === 'undefined') {
+        pushToggle.checked = false;
+        announce('این مرورگر از اعلان Web Push پشتیبانی نمی‌کند.', true);
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        try { localStorage.setItem(PUSH_PREF_KEY, 'on'); } catch {}
+        announce('اعلان مرورگر فعال شد (ارسال اصلی همچنان از طریق ایمیل است).');
+      } else {
+        pushToggle.checked = false;
+        announce('اجازه‌ی اعلان مرورگر داده نشد.', true);
+      }
+    });
+  }
+
+  async function applySession(nextSession) {
+    session = nextSession;
+    memberReady = false;
+    syncBar.classList.remove('is-connected');
+    if (!client) {
+      syncText.textContent = 'اتصال Supabase در دسترس نیست.';
+      openAuthBtn.hidden = true;
+      logoutBtn.hidden = true;
+      render();
+      return;
+    }
+    if (!session) {
+      syncText.textContent = 'برای دیدن و مدیریت یادآوری‌ها وارد حساب مشترک شو.';
+      openAuthBtn.hidden = false;
+      logoutBtn.hidden = true;
+      events = [];
+      render();
+      return;
+    }
+    openAuthBtn.hidden = true;
+    logoutBtn.hidden = false;
+    try {
+      const { data: member } = await client
+        .from('workspace_members')
+        .select('workspace_id')
+        .eq('workspace_id', WORKSPACE_ID)
+        .maybeSingle();
+      if (!member) {
+        syncText.textContent = 'این حساب عضو فضای مشترک نیست.';
+        render();
+        return;
+      }
+      memberReady = true;
+      syncBar.classList.add('is-connected');
+      syncText.textContent = `متصل به حساب مشترک (${session.user.email})`;
+      await pullData();
+    } catch {
+      syncText.textContent = 'خطا در اتصال به Supabase.';
+      render();
+    }
+  }
+
+  toggleAddBtn.addEventListener('click', () => {
+    const open = addPanel.hidden;
+    addPanel.hidden = !open;
+    toggleAddBtn.setAttribute('aria-expanded', String(open));
+    if (open) newTitle.focus();
+  });
+  addCancelBtn.addEventListener('click', () => {
+    addPanel.hidden = true;
+    toggleAddBtn.setAttribute('aria-expanded', 'false');
+  });
+  addForm.addEventListener('submit', addManualEvent);
+  sendTestBtn.addEventListener('click', sendTestEmail);
+
+  openAuthBtn.addEventListener('click', () => { authPanel.hidden = false; setAuthError(); authEmail.focus(); });
+  authClose.addEventListener('click', () => { authPanel.hidden = true; setAuthError(); });
+  authForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    setAuthError();
+    authSubmit.disabled = true;
+    try {
+      const { error } = await client.auth.signInWithPassword({ email: authEmail.value.trim(), password: authPassword.value });
+      if (error) throw error;
+      authForm.reset();
+      authPanel.hidden = true;
+    } catch {
+      setAuthError('ایمیل یا رمز عبور اشتباه است.');
+    } finally {
+      authSubmit.disabled = false;
+    }
+  });
+  logoutBtn.addEventListener('click', async () => {
+    if (client) await client.auth.signOut();
+  });
+
+  initPushToggle();
+  if (client) {
+    client.auth.getSession().then(({ data }) => applySession(data?.session || null));
+    client.auth.onAuthStateChange((_ev, s) => applySession(s || null));
+  } else {
+    applySession(null);
+  }
+})();
