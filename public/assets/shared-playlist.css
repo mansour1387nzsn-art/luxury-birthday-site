@@ -1,0 +1,396 @@
+/* پلی‌لیست ما (Shared Playlist) — هماهنگ با تم شب سایت.
+ * رنگ اختصاصی این بخش طبق درخواست کاربر: ماهی = آبی ملایم، کوروش = قرمز ملایم. */
+.sp-page [hidden] { display: none !important; }
+.sp-wrap {
+  width: min(1040px, 100% - 2.25rem);
+  margin-inline: auto;
+  padding: max(1.25rem, env(safe-area-inset-top)) 0 6.5rem;
+}
+
+/* ناوبری بالا */
+.sp-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .85rem;
+  flex-wrap: wrap;
+}
+.sp-nav nav { display: flex; flex-wrap: wrap; gap: .35rem; }
+.sp-nav nav a {
+  text-decoration: none;
+  padding: .5rem .78rem;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: .86rem;
+  transition: color .25s, background .25s;
+}
+.sp-nav nav a:hover { color: #fff; }
+.sp-nav nav a[aria-current] {
+  background: rgba(255, 107, 157, .14);
+  color: var(--pink-soft);
+  border: 1px solid rgba(255, 179, 207, .26);
+}
+
+/* سرصفحه */
+.sp-heading {
+  text-align: center;
+  max-width: 720px;
+  margin: 2.4rem auto 1.5rem;
+}
+.sp-symbol {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 1rem;
+  border-radius: 20px;
+  border: 1px solid rgba(248, 113, 113, .36);
+  background: radial-gradient(circle at 30% 25%, rgba(248, 113, 113, .2), rgba(96, 165, 250, .14));
+  font-size: 1.75rem;
+  box-shadow: 0 0 26px -8px rgba(248, 113, 113, .6);
+}
+.sp-kicker { font-size: .88rem; color: #fca5a5; margin-bottom: .45rem; }
+.sp-heading h1 {
+  font-size: clamp(1.9rem, 5vw, 3rem);
+  line-height: 1.5;
+  font-weight: 900;
+  margin-bottom: .6rem;
+}
+.sp-heading > p:last-of-type { color: var(--muted); font-size: clamp(.94rem, 2vw, 1.04rem); line-height: 1.9; }
+
+/* کارت صفحه خانه */
+.sp-home-card {
+  margin-top: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.3rem;
+  padding: 1.5rem 1.9rem;
+  border-radius: 24px;
+  text-decoration: none;
+  border: 1px solid rgba(248, 113, 113, .28);
+  background:
+    radial-gradient(80% 140% at 85% 20%, rgba(239, 68, 68, .15), transparent 60%),
+    linear-gradient(145deg, rgba(59, 130, 246, .08), var(--glass));
+  transition: transform .35s var(--ease), border-color .35s, box-shadow .35s;
+}
+.sp-home-card:hover {
+  transform: translateY(-4px);
+  border-color: #fca5a5;
+  box-shadow: 0 18px 50px -30px rgba(248, 113, 113, .75);
+}
+.sp-home-card-main { display: flex; align-items: center; gap: 1.15rem; min-width: 0; }
+.sp-home-card .notebook-symbol { flex: none; color: #fca5a5; }
+.sp-home-card h3 { font-size: 1.25rem; margin-bottom: .25rem; }
+.sp-home-card p { color: var(--muted); font-size: .94rem; }
+.sp-home-card .notebook-card-link { margin-top: 0; flex: none; white-space: nowrap; }
+
+/* پنل شیشه‌ای مشترک */
+.sp-panel {
+  min-width: 0;
+  background: linear-gradient(155deg, rgba(35, 21, 68, .72), rgba(13, 10, 40, .74));
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(1.05rem, 2.8vw, 1.55rem);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px -45px rgba(0, 0, 0, .7);
+  margin-bottom: 1.15rem;
+}
+.sp-panel h2 { font-size: 1.18rem; font-weight: 800; margin-bottom: .35rem; }
+.sp-sub { color: var(--muted); font-size: .87rem; line-height: 1.8; }
+
+/* وضعیت همگام‌سازی */
+.sp-sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem;
+  flex-wrap: wrap;
+  padding: .75rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--glass);
+  color: var(--muted);
+  font-size: .84rem;
+  margin-bottom: 1rem;
+}
+.sp-sync-info { display: flex; align-items: center; gap: .55rem; }
+.sp-sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--purple);
+  box-shadow: 0 0 10px var(--purple);
+  flex: none;
+}
+.sp-sync-bar.is-connected .sp-sync-dot {
+  background: #6ee7b7;
+  box-shadow: 0 0 10px rgba(110, 231, 183, .7);
+}
+
+#sp-status:not(:empty) {
+  padding: .65rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(96, 165, 250, .12);
+  font-size: .9rem;
+}
+#sp-status[data-error="true"] {
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, .4);
+  background: rgba(239, 68, 68, .12);
+}
+
+/* دکمه‌های چیپ */
+.sp-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .36rem;
+  min-height: 38px;
+  padding: .42rem .88rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .045);
+  color: var(--text);
+  font: 500 .84rem var(--font-fa);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .25s, background .25s, color .25s;
+}
+.sp-chip-btn:hover { border-color: var(--pink-soft); color: var(--pink-soft); background: rgba(255, 107, 157, .09); }
+.sp-chip-btn.is-accent { border-color: rgba(255, 179, 207, .42); background: rgba(255, 107, 157, .12); color: var(--pink-soft); }
+.sp-chip-btn.is-danger { border-color: rgba(248, 113, 113, .38); color: #fca5a5; }
+.sp-chip-btn.is-danger:hover { border-color: #f87171; background: rgba(239, 68, 68, .15); color: #fee2e2; }
+.sp-chip-btn.is-icon { min-width: 36px; padding: .35rem .58rem; }
+.sp-page button:disabled { opacity: .45; cursor: not-allowed; }
+.sp-file-label { cursor: pointer; }
+
+/* پنل ورود */
+.sp-auth { max-width: 460px; margin: 0 auto 1.25rem; text-align: center; }
+.sp-auth form { display: grid; gap: .55rem; text-align: start; margin-top: .85rem; }
+.sp-auth label { font-size: .86rem; color: var(--muted); }
+.sp-auth-error {
+  color: #fecaca;
+  font-size: .86rem;
+  background: rgba(239, 68, 68, .14);
+  border: 1px solid rgba(248, 113, 113, .35);
+  border-radius: 12px;
+  padding: .6rem .85rem;
+}
+
+/* انتخابگر ماهی (آبی) / کوروش (قرمز) */
+.sp-actor-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.sp-actor-pills { display: grid; grid-template-columns: repeat(2, minmax(112px, 1fr)); gap: .55rem; }
+.sp-actor-btn {
+  min-height: 44px;
+  padding: .55rem 1.2rem;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .04);
+  color: var(--text);
+  font: 700 .95rem var(--font-fa);
+  cursor: pointer;
+  transition: border-color .25s, background .25s, box-shadow .25s;
+}
+.sp-actor-btn[data-actor="mahi"][aria-pressed="true"] {
+  border-color: #93c5fd;
+  background: rgba(59, 130, 246, .24);
+  color: #eff6ff;
+  box-shadow: 0 0 22px -10px rgba(96, 165, 250, .8);
+}
+.sp-actor-btn[data-actor="kurosh"][aria-pressed="true"] {
+  border-color: #fca5a5;
+  background: rgba(239, 68, 68, .24);
+  color: #fef2f2;
+  box-shadow: 0 0 22px -10px rgba(248, 113, 113, .8);
+}
+
+/* فرم‌ها */
+.sp-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-top: .7rem; }
+.sp-field { display: grid; gap: .35rem; min-width: 0; }
+.sp-span-2 { grid-column: span 2; }
+.sp-field label { font-size: .84rem; color: var(--muted); }
+.sp-label-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.sp-char { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sp-page input[type="email"],
+.sp-page input[type="password"],
+.sp-page input[type="search"],
+.sp-page input[type="text"],
+.sp-page input[type="url"],
+.sp-page textarea {
+  width: 100%;
+  min-width: 0;
+  background: rgba(7, 6, 26, .52);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: .65rem .86rem;
+  font: inherit;
+  color-scheme: dark;
+  transition: border-color .25s, box-shadow .25s;
+}
+.sp-page textarea { resize: vertical; min-height: 76px; line-height: 1.85; }
+.sp-page input::placeholder, .sp-page textarea::placeholder { color: #b4a1cf; }
+.sp-page input:focus, .sp-page textarea:focus {
+  outline: none;
+  border-color: var(--blue-soft);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, .18);
+}
+.sp-form-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }
+
+/* نوار جستجو و پشتیبان‌گیری */
+.sp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem;
+  flex-wrap: wrap;
+}
+.sp-search-wrap { flex: 1 1 260px; }
+.sp-toolbar-right { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.sp-count-label { font-size: .85rem; color: var(--muted); margin-inline-end: .3rem; }
+
+/* سرعنوان لیست */
+.sp-section { margin-top: 1.45rem; }
+.sp-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-bottom: .9rem;
+}
+.sp-section-head h2 { font-size: 1.28rem; font-weight: 800; }
+.sp-section-head span { font-size: .84rem; color: var(--muted); }
+
+/* کارت‌های آهنگ (ماهی = آبی، کوروش = قرمز) */
+.sp-list { display: grid; gap: 1rem; }
+.sp-card {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgba(147, 197, 253, .28);
+  border-inline-start: 4px solid #60a5fa;
+  background: linear-gradient(155deg, rgba(59, 130, 246, .11), rgba(14, 12, 42, .72));
+  padding: 1.15rem 1.25rem;
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+}
+.sp-card.by-kurosh {
+  border-color: rgba(252, 165, 165, .28);
+  border-inline-start-color: #f87171;
+  background: linear-gradient(155deg, rgba(239, 68, 68, .11), rgba(18, 10, 38, .72));
+}
+
+.sp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+.sp-meta { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+.sp-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding-inline: .35rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  color: var(--text);
+  font-weight: 700;
+  font-size: .78rem;
+}
+.sp-actor-tag {
+  padding: .2rem .66rem;
+  border-radius: 999px;
+  font-size: .76rem;
+  font-weight: 600;
+  color: #bfdbfe;
+  background: rgba(59, 130, 246, .18);
+  border: 1px solid rgba(147, 197, 253, .38);
+}
+.sp-actor-tag.kurosh {
+  color: #fecaca;
+  background: rgba(239, 68, 68, .18);
+  border-color: rgba(252, 165, 165, .38);
+}
+.sp-platform-tag {
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  font-size: .74rem;
+  color: #e9d5ff;
+  background: rgba(192, 132, 252, .12);
+  border: 1px solid rgba(192, 132, 252, .3);
+}
+.sp-reorder { display: flex; gap: .3rem; }
+
+.sp-track-head { display: grid; gap: .2rem; }
+.sp-track-title { font-size: 1.18rem; font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
+.sp-track-artist { font-size: .92rem; color: var(--muted); overflow-wrap: anywhere; }
+.sp-note { font-size: .91rem; color: #ece0fb; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* پلیرهای embed یوتیوب و اسپاتیفای */
+.sp-embed-wrap {
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(5, 4, 18, .65);
+}
+.sp-embed-wrap.is-youtube { aspect-ratio: 16 / 9; }
+.sp-embed-wrap.is-spotify iframe { height: 152px; }
+.sp-embed-wrap.is-spotify-tall iframe { height: 352px; }
+.sp-embed-wrap iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.sp-card-actions { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
+
+.sp-empty {
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+  color: var(--muted);
+  padding: 2rem 1rem;
+  font-size: .94rem;
+}
+
+/* مودال‌ها */
+.sp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(6, 4, 20, .74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.sp-modal { width: min(500px, 100%); margin-bottom: 0; max-height: 92vh; overflow-y: auto; }
+
+@media (max-width: 820px) {
+  .sp-home-card { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 640px) {
+  .sp-wrap { width: calc(100% - 1.25rem); }
+  .sp-nav, .sp-nav nav { justify-content: center; }
+  .sp-nav nav a { font-size: .78rem; padding: .42rem .58rem; }
+  .sp-form-grid { grid-template-columns: 1fr; }
+  .sp-span-2 { grid-column: span 1; }
+  .sp-page input, .sp-page textarea { font-size: 16px; }
+}
