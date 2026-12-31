@@ -31,6 +31,7 @@ interface EventRow {
   start_month: number | null;
   birth_year: number | null;
   is_recurring: boolean;
+  interval_days: number | null;
 }
 
 const faDigits = (v: string | number) => String(v).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
@@ -116,6 +117,21 @@ function buildReminderMessage(
     // رویداد ماهانه‌ی دستی ثبت‌شده توسط ماهی یا کوروش
     if (months < 0) return null;
     return `امروز روز «${ev.title}» است.`;
+  }
+
+  // رویداد دوره‌ای بر اساس تعداد روز (مثلاً هر ۴۰ روز یک بار)
+  if (ev.interval_days && ev.interval_days > 0) {
+    if (!ev.start_year || !ev.persian_month) return null;
+    const anchorDay = Math.min(ev.persian_day, jalaali.jalaaliMonthLength(ev.start_year, ev.persian_month));
+    const anchorG = jalaali.toGregorian(ev.start_year, ev.persian_month, anchorDay);
+    const targetG = jalaali.toGregorian(targetJ.jy, targetJ.jm, targetJ.jd);
+    const anchorDayNum = Math.floor(Date.UTC(anchorG.gy, anchorG.gm - 1, anchorG.gd) / 86400000);
+    const targetDayNum = Math.floor(Date.UTC(targetG.gy, targetG.gm - 1, targetG.gd) / 86400000);
+    const diff = targetDayNum - anchorDayNum;
+    if (diff < 0 || diff % ev.interval_days !== 0) return null;
+    return kind === "on_day"
+      ? `امروز روز «${ev.title}» است.`
+      : `فردا روز «${ev.title}» است.`;
   }
 
   if (ev.persian_month !== targetJ.jm || ev.persian_day !== targetJ.jd) return null;
@@ -248,7 +264,7 @@ Deno.serve(async (req: Request) => {
   const { todayIso, todayJ, tomorrowJ } = getTehranDates();
   const { data: events, error: evErr } = await admin
     .from("events")
-    .select("id,title,type,persian_month,persian_day,start_year,start_month,birth_year,is_recurring")
+    .select("id,title,type,persian_month,persian_day,start_year,start_month,birth_year,is_recurring,interval_days")
     .eq("workspace_id", WORKSPACE_ID);
 
   if (evErr) {
