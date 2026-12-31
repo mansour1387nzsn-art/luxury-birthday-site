@@ -1,0 +1,528 @@
+/* ============================================================================
+ * سیستم تم‌های سایت (۳ حالت پیش‌فرض + ۱۰ تم ویژه)
+ * - سوار شده روی متغیرهای CSS و ویژگی data-theme روی عنصر <html>
+ * - هر تم شامل متغیرهای استاندارد (--bg، --surface، --text، --text-muted،
+ *   --primary، --accent، --border) و نگاشت به متغیرهای موجود سایت است.
+ * - کنتراست متن اصلی (--text) روی پس‌زمینه (--bg) در هر ۱۰ تم بالای ۱۱:۱ است
+ *   و نیازی به تغییر هیچ‌یک از کدهای رنگی پیشنهادی نبود.
+ * - برای خوانایی دکمه‌ها روی تم‌های تاریک دارای primary روشن، متغیر --on-primary
+ *   تنظیم شده است.
+ * ============================================================================ */
+
+/* ---------- ۱) پیش‌فرض‌ها (تاریک اصلی سایت + روشن هماهنگ) ---------- */
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #07061a;
+  --surface: #140e34;
+  --text: #f6eeff;
+  --text-muted: #c9b8e8;
+  --primary: #ff6b9d;
+  --accent: #60a5fa;
+  --border: rgba(255, 255, 255, 0.14);
+  --on-primary: #ffffff;
+  --surface-elev: rgba(35, 21, 68, 0.78);
+  --input-bg: rgba(7, 6, 26, 0.52);
+  --stars-opacity: 1;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f8f3ff;
+  --surface: #ffffff;
+  --text: #271a38;
+  --text-muted: #5d4d73;
+  --primary: #b83276;
+  --accent: #4c82c3;
+  --border: #dfd2ee;
+  --on-primary: #ffffff;
+  --surface-elev: rgba(255, 255, 255, 0.9);
+  --input-bg: #f4eefb;
+  --stars-opacity: 0.1;
+}
+
+/* ---------- ۲) ۱۰ تم ویژه ---------- */
+/* 1. رز عاشقانه (روشن) */
+html[data-theme="rose"] {
+  color-scheme: light;
+  --bg: #FFF6F7;
+  --surface: #FFFFFF;
+  --text: #3B1F2B;
+  --text-muted: #7A5C68;
+  --primary: #C2185B;
+  --accent: #F48FB1;
+  --border: #F3D6DD;
+  --on-primary: #FFFFFF;
+  --surface-elev: rgba(255, 255, 255, 0.92);
+  --input-bg: #FFF0F3;
+  --stars-opacity: 0.08;
+}
+
+/* 2. شب پاریس (تاریک) */
+html[data-theme="paris-night"] {
+  color-scheme: dark;
+  --bg: #1B1424;
+  --surface: #261C33;
+  --text: #F3E9F7;
+  --text-muted: #B9A8C6;
+  --primary: #E8A0BF;
+  --accent: #C9A0FF;
+  --border: #3A2C4A;
+  --on-primary: #1B1424;
+  --surface-elev: rgba(38, 28, 51, 0.88);
+  --input-bg: rgba(27, 20, 36, 0.72);
+  --stars-opacity: 0.85;
+}
+
+/* 3. غروب کویری (روشن) */
+html[data-theme="desert-sunset"] {
+  color-scheme: light;
+  --bg: #FFF4E6;
+  --surface: #FFFFFF;
+  --text: #4A2E12;
+  --text-muted: #8A6A4D;
+  --primary: #B84A1C;
+  --accent: #F2B65B;
+  --border: #F2DCC2;
+  --on-primary: #FFFFFF;
+  --surface-elev: rgba(255, 255, 255, 0.92);
+  --input-bg: #FDF0DE;
+  --stars-opacity: 0.07;
+}
+
+/* 4. جنگل بارونی (تاریک) */
+html[data-theme="rainforest"] {
+  color-scheme: dark;
+  --bg: #111A16;
+  --surface: #1A2721;
+  --text: #E4EFE8;
+  --text-muted: #9DB3A6;
+  --primary: #7FC8A9;
+  --accent: #C7E9A0;
+  --border: #26372F;
+  --on-primary: #111A16;
+  --surface-elev: rgba(26, 39, 33, 0.88);
+  --input-bg: rgba(17, 26, 22, 0.72);
+  --stars-opacity: 0.55;
+}
+
+/* 5. اقیانوس آرام (روشن) */
+html[data-theme="calm-ocean"] {
+  color-scheme: light;
+  --bg: #EEF6FA;
+  --surface: #FFFFFF;
+  --text: #12324A;
+  --text-muted: #4F6B7E;
+  --primary: #1F6F9F;
+  --accent: #7EC8E3;
+  --border: #CFE3EE;
+  --on-primary: #FFFFFF;
+  --surface-elev: rgba(255, 255, 255, 0.92);
+  --input-bg: #E5F1F8;
+  --stars-opacity: 0.07;
+}
+
+/* 6. کافه‌ی پاییزی (روشن) */
+html[data-theme="autumn-cafe"] {
+  color-scheme: light;
+  --bg: #F7F0E8;
+  --surface: #FFFAF4;
+  --text: #3E2A1E;
+  --text-muted: #7B6453;
+  --primary: #7A4A2A;
+  --accent: #C8A27A;
+  --border: #E6D6C4;
+  --on-primary: #FFFFFF;
+  --surface-elev: rgba(255, 250, 244, 0.93);
+  --input-bg: #EFE5D9;
+  --stars-opacity: 0.06;
+}
+
+/* 7. نئون شهری (تاریک) */
+html[data-theme="neon-city"] {
+  color-scheme: dark;
+  --bg: #0B0B14;
+  --surface: #14142A;
+  --text: #EDEDF7;
+  --text-muted: #8D8DB3;
+  --primary: #FF2E88;
+  --accent: #00E5FF;
+  --border: #26264A;
+  --on-primary: #0B0B14;
+  --surface-elev: rgba(20, 20, 42, 0.88);
+  --input-bg: rgba(11, 11, 20, 0.72);
+  --stars-opacity: 0.9;
+}
+
+/* 8. شب کهکشانی (تاریک) */
+html[data-theme="galaxy"] {
+  color-scheme: dark;
+  --bg: #0D1330;
+  --surface: #161E45;
+  --text: #F1EEFA;
+  --text-muted: #A9A6CC;
+  --primary: #F7C873;
+  --accent: #8E7CFF;
+  --border: #272F5E;
+  --on-primary: #0D1330;
+  --surface-elev: rgba(22, 30, 69, 0.88);
+  --input-bg: rgba(13, 19, 48, 0.72);
+  --stars-opacity: 1;
+}
+
+/* 9. یاس و لاوندر (روشن) */
+html[data-theme="lilac"] {
+  color-scheme: light;
+  --bg: #F6F2FB;
+  --surface: #FFFFFF;
+  --text: #2F2440;
+  --text-muted: #6E5F84;
+  --primary: #7B4FB0;
+  --accent: #C9B3E6;
+  --border: #E2D8F0;
+  --on-primary: #FFFFFF;
+  --surface-elev: rgba(255, 255, 255, 0.92);
+  --input-bg: #EEE7F7;
+  --stars-opacity: 0.08;
+}
+
+/* 10. طلایی لاکچری (تاریک) */
+html[data-theme="luxury-gold"] {
+  color-scheme: dark;
+  --bg: #0F0F0F;
+  --surface: #181818;
+  --text: #F5EBD0;
+  --text-muted: #A89A7A;
+  --primary: #D4AF37;
+  --accent: #F5E6B3;
+  --border: #2E2A20;
+  --on-primary: #0F0F0F;
+  --surface-elev: rgba(24, 24, 24, 0.92);
+  --input-bg: rgba(15, 15, 15, 0.75);
+  --stars-opacity: 0.5;
+}
+
+/* ---------- ۳) نگاشت متغیرهای جدید به متغیرهای موجود سایت ---------- */
+html[data-theme]:not([data-theme="dark"]) {
+  --ink: var(--bg);
+  --ink-2: var(--surface);
+  --muted: var(--text-muted);
+  --line: var(--border);
+  --glass: var(--surface-elev);
+  --pink: var(--primary);
+  --purple: var(--accent);
+  --blue: var(--accent);
+  --pink-soft: var(--primary);
+  --blue-soft: var(--accent);
+  --grad: linear-gradient(110deg, var(--primary), var(--accent));
+}
+
+/* پس‌زمینه پویا و شفق */
+html[data-theme]:not([data-theme="dark"]) body {
+  background: var(--bg);
+  color: var(--text);
+}
+html[data-theme]:not([data-theme="dark"]) .sky {
+  background:
+    radial-gradient(100% 80% at 85% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 60%),
+    var(--bg);
+}
+html[data-theme]:not([data-theme="dark"]) #stars { opacity: var(--stars-opacity); }
+html[data-theme-mode="light"] .aurora { opacity: 0.22; }
+html[data-theme-mode="light"] .aurora span { mix-blend-mode: multiply; }
+html[data-theme-mode="dark"]:not([data-theme="dark"]) .aurora { opacity: 0.35; }
+html[data-theme]:not([data-theme="dark"]) .aurora span:nth-child(1) {
+  background: radial-gradient(circle, color-mix(in srgb, var(--primary) 42%, transparent), transparent 65%);
+}
+html[data-theme]:not([data-theme="dark"]) .aurora span:nth-child(2),
+html[data-theme]:not([data-theme="dark"]) .aurora span:nth-child(3) {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 40%, transparent), transparent 65%);
+}
+
+/* متون گرادیانی و دکمه‌ها */
+html[data-theme]:not([data-theme="dark"]) .grad-text {
+  background: linear-gradient(100deg, var(--primary), var(--accent), var(--primary));
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+html[data-theme]:not([data-theme="dark"]) .btn {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 12px 30px -14px color-mix(in srgb, var(--primary) 60%, transparent);
+}
+html[data-theme]:not([data-theme="dark"]) .btn-ghost {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+/* تطبیق کارت‌ها و پنل‌ها با هر تم ویژه و حالت روشن */
+html[data-theme]:not([data-theme="dark"]) .tc-card,
+html[data-theme]:not([data-theme="dark"]) .letter,
+html[data-theme]:not([data-theme="dark"]) .card,
+html[data-theme]:not([data-theme="dark"]) .cd,
+html[data-theme]:not([data-theme="dark"]) .extra-card,
+html[data-theme]:not([data-theme="dark"]) .extra-house-card,
+html[data-theme]:not([data-theme="dark"]) .journey-card,
+html[data-theme]:not([data-theme="dark"]) .notebook-home-card,
+html[data-theme]:not([data-theme="dark"]) .di-home-card,
+html[data-theme]:not([data-theme="dark"]) .dm-home-card,
+html[data-theme]:not([data-theme="dark"]) .or-home-card,
+html[data-theme]:not([data-theme="dark"]) .mb-home-card,
+html[data-theme]:not([data-theme="dark"]) .sp-home-card,
+html[data-theme]:not([data-theme="dark"]) .dm-panel,
+html[data-theme]:not([data-theme="dark"]) .di-panel,
+html[data-theme]:not([data-theme="dark"]) .or-panel,
+html[data-theme]:not([data-theme="dark"]) .mb-panel,
+html[data-theme]:not([data-theme="dark"]) .sp-panel,
+html[data-theme]:not([data-theme="dark"]) .nb-panel,
+html[data-theme]:not([data-theme="dark"]) .or-card,
+html[data-theme]:not([data-theme="dark"]) .mb-card,
+html[data-theme]:not([data-theme="dark"]) .sp-card,
+html[data-theme]:not([data-theme="dark"]) .di-card,
+html[data-theme]:not([data-theme="dark"]) .dm-entry,
+html[data-theme]:not([data-theme="dark"]) .nb-entry,
+html[data-theme]:not([data-theme="dark"]) .gs-dialog {
+  background: var(--surface-elev);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+html[data-theme]:not([data-theme="dark"]) .pill,
+html[data-theme]:not([data-theme="dark"]) .music-fab,
+html[data-theme]:not([data-theme="dark"]) .gs-trigger,
+html[data-theme]:not([data-theme="dark"]) .th-trigger {
+  background: var(--surface-elev);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+html[data-theme]:not([data-theme="dark"]) input[type="text"],
+html[data-theme]:not([data-theme="dark"]) input[type="search"],
+html[data-theme]:not([data-theme="dark"]) input[type="email"],
+html[data-theme]:not([data-theme="dark"]) input[type="password"],
+html[data-theme]:not([data-theme="dark"]) input[type="url"],
+html[data-theme]:not([data-theme="dark"]) input[type="number"],
+html[data-theme]:not([data-theme="dark"]) input[type="date"],
+html[data-theme]:not([data-theme="dark"]) input[type="time"],
+html[data-theme]:not([data-theme="dark"]) select,
+html[data-theme]:not([data-theme="dark"]) textarea {
+  background: var(--input-bg);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+html[data-theme-mode="light"] .tc-days-num {
+  background: linear-gradient(135deg, var(--primary), var(--text));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-theme-mode="light"] .tc-days-unit,
+html[data-theme-mode="light"] .letter p,
+html[data-theme-mode="light"] .letter .greet,
+html[data-theme-mode="light"] .mb-note,
+html[data-theme-mode="light"] .sp-note,
+html[data-theme-mode="light"] .gs-input,
+html[data-theme-mode="light"] .gs-result,
+html[data-theme-mode="light"] .gs-result-title,
+html[data-theme-mode="light"] .or-proposal-text,
+html[data-theme-mode="light"] .tc-milestone {
+  color: var(--text);
+}
+html[data-theme-mode="light"] .gs-input-bar {
+  background: var(--surface);
+}
+html[data-theme-mode="light"] .gs-result {
+  background: var(--bg);
+  border-color: var(--border);
+}
+html[data-theme-mode="light"] .gs-result.is-active,
+html[data-theme-mode="light"] .gs-result:hover {
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  border-color: var(--primary);
+}
+html[data-theme-mode="light"] mark.gs-hl {
+  background: color-mix(in srgb, var(--accent) 45%, #fde047);
+  color: #1f172a;
+}
+html[data-theme-mode="light"] .dm-nav nav a:hover,
+html[data-theme-mode="light"] .di-nav nav a:hover,
+html[data-theme-mode="light"] .or-nav nav a:hover,
+html[data-theme-mode="light"] .mb-nav nav a:hover,
+html[data-theme-mode="light"] .sp-nav nav a:hover,
+html[data-theme-mode="light"] .nav-links a:hover {
+  color: var(--primary);
+}
+html[data-theme-mode="light"] .tc-sentence.is-anniversary { color: var(--primary); }
+
+/* ---------- ۴) خوانایی حالت‌های مود و نشانگرهای وضعیت در هر ۱۰ تم ---------- */
+html[data-theme-mode="light"] .dm-mood-pill.great { background: #dcfce7; color: #166534; border-color: #86efac; }
+html[data-theme-mode="light"] .dm-mood-pill.good  { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+html[data-theme-mode="light"] .dm-mood-pill.okay  { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+html[data-theme-mode="light"] .dm-mood-pill.tired { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+html[data-theme-mode="light"] .dm-mood-pill.sad   { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+html[data-theme-mode="dark"] .dm-mood-pill.great { background: rgba(34, 197, 94, .2); color: #86efac; border-color: rgba(134, 239, 172, .45); }
+html[data-theme-mode="dark"] .dm-mood-pill.good  { background: rgba(59, 130, 246, .2); color: #93c5fd; border-color: rgba(147, 197, 253, .45); }
+html[data-theme-mode="dark"] .dm-mood-pill.okay  { background: rgba(245, 158, 11, .2); color: #fde68a; border-color: rgba(252, 211, 77, .45); }
+html[data-theme-mode="dark"] .dm-mood-pill.tired { background: rgba(168, 85, 247, .22); color: #d8b4fe; border-color: rgba(216, 180, 254, .45); }
+html[data-theme-mode="dark"] .dm-mood-pill.sad   { background: rgba(239, 68, 68, .22); color: #fca5a5; border-color: rgba(252, 165, 165, .45); }
+
+html[data-theme-mode="light"] .mb-badge.status-want        { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+html[data-theme-mode="light"] .mb-badge.status-in_progress { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+html[data-theme-mode="light"] .mb-badge.status-done        { background: #dcfce7; color: #166534; border-color: #86efac; }
+
+html[data-theme-mode="dark"] .mb-badge.status-want         { background: rgba(168, 85, 247, .22); color: #e9d5ff; border-color: rgba(216, 180, 254, .45); }
+html[data-theme-mode="dark"] .mb-badge.status-in_progress  { background: rgba(245, 158, 11, .2); color: #fde68a; border-color: rgba(252, 211, 77, .45); }
+html[data-theme-mode="dark"] .mb-badge.status-done         { background: rgba(16, 185, 129, .2); color: #a7f3d0; border-color: rgba(110, 231, 183, .45); }
+
+html[data-theme-mode="light"] .mb-badge.actor-mahi,
+html[data-theme-mode="light"] .sp-actor-tag:not(.kurosh) { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+html[data-theme-mode="light"] .mb-badge.actor-kurosh,
+html[data-theme-mode="light"] .sp-actor-tag.kurosh       { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+html[data-theme-mode="light"] .mb-rating-pill.mahi       { background: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+html[data-theme-mode="light"] .mb-rating-pill.kurosh     { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
+
+/* ---------- ۵) حاشیه متناسب با تم برای تصاویر تایم‌لاین و iframeهای یوتیوب/اسپاتیفای ---------- */
+html[data-theme-mode="dark"] .nb-photos img,
+html[data-theme-mode="dark"] .album-item img,
+html[data-theme-mode="dark"] .sp-embed-wrap,
+html[data-theme-mode="dark"] .sp-embed-wrap iframe {
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.72);
+}
+html[data-theme-mode="light"] .nb-photos img,
+html[data-theme-mode="light"] .sp-embed-wrap {
+  border: 1px solid var(--border);
+}
+
+/* ---------- ۶) دکمه و منوی انتخاب تم ---------- */
+.th-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 .7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font: 500 .82rem var(--font-fa);
+  cursor: pointer;
+  flex: none;
+  transition: border-color .22s, background .22s;
+}
+.th-trigger:hover { border-color: var(--primary); }
+.th-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.th-backdrop[hidden] { display: none !important; }
+.th-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 125;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(6, 4, 20, .7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.th-dialog {
+  width: min(740px, 100%);
+  max-height: min(88vh, 760px);
+  overflow-y: auto;
+  border-radius: 26px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: clamp(1.1rem, 3vw, 1.6rem);
+  box-shadow: 0 32px 90px -28px rgba(0, 0, 0, .75);
+  direction: rtl;
+  font-family: var(--font-fa);
+}
+.th-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+.th-head h2 { font-size: 1.25rem; font-weight: 800; }
+.th-close {
+  min-height: 36px;
+  padding: .35rem .85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: 500 .84rem var(--font-fa);
+  cursor: pointer;
+}
+.th-close:hover { border-color: var(--primary); color: var(--primary); }
+
+.th-group-title {
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin: 1rem 0 .6rem;
+}
+.th-default-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .6rem;
+}
+.th-special-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+}
+
+.th-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .75rem .9rem;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: 600 .9rem var(--font-fa);
+  cursor: pointer;
+  text-align: start;
+  transition: transform .18s, border-color .18s, box-shadow .18s;
+}
+.th-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.th-card[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 26%, transparent);
+}
+.th-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.th-card-meta { display: grid; gap: .12rem; min-width: 0; }
+.th-card-name { font-size: .9rem; font-weight: 700; }
+.th-card-mode { font-size: .74rem; color: var(--text-muted); font-weight: 400; }
+
+/* سه نقطه‌ی رنگی پیش‌نمایش تم (bg، primary، accent) */
+.th-dots { display: inline-flex; align-items: center; gap: .3rem; flex: none; }
+.th-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, .4);
+}
+
+@media (max-width: 640px) {
+  .th-default-grid { grid-template-columns: 1fr; }
+  .th-special-grid { grid-template-columns: 1fr; }
+  .th-dialog { border-radius: 22px; }
+  .th-trigger .th-trigger-label { display: none; }
+}
