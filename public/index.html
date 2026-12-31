@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="/assets/our-rules.css" />
   <link rel="stylesheet" href="/assets/movies-books.css" />
   <link rel="stylesheet" href="/assets/shared-playlist.css" />
+  <link rel="stylesheet" href="/assets/together-counter.css" />
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 
@@ -1061,6 +1062,22 @@
   </header>
 
   <main>
+    <!-- ================= DAYS TOGETHER COUNTER ================= -->
+    <section id="together-counter" class="tc-section" aria-label="شمارنده‌ی روزهای با هم">
+      <div class="wrap">
+        <div class="tc-card">
+          <p class="tc-kicker"><span class="tc-heart" aria-hidden="true">♥</span> شمارنده‌ی روزهای با هم</p>
+          <div class="tc-main-row" aria-live="polite">
+            <span id="tc-days-num" class="tc-days-num">۰</span>
+            <span id="tc-days-unit" class="tc-days-unit">روز</span>
+          </div>
+          <p id="tc-breakdown" class="tc-breakdown"></p>
+          <p id="tc-sentence" class="tc-sentence">از ۱۴۰۵/۰۸/۰۴ تا امروز با هم هستیم</p>
+          <p id="tc-milestone" class="tc-milestone" role="status" hidden></p>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= HERO ================= -->
     <section class="hero" id="top">
       <div class="wrap hero-grid">
@@ -1720,6 +1737,9 @@
 
   <!-- Supabase connection -->
   <script src="/assets/supabase.js"></script>
+
+  <!-- Days together counter (reads start date from public.relationship_settings) -->
+  <script src="/assets/together-counter.js"></script>
 
   <!-- Login and authentication -->
   <script src="/assets/Auth.js"></script>
