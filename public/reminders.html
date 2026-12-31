@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/assets/themes.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" defer></script>
   <script src="/assets/supabase.js" defer></script>
+  <script src="/assets/reminder-notify.js" defer></script>
   <script src="/assets/stars.js" defer></script>
   <script src="/assets/reminders.js" defer></script>
   <script src="/assets/global-search.js" defer></script>
@@ -40,9 +41,9 @@
 
     <div class="rm-heading">
       <span class="rm-symbol" aria-hidden="true">🔔</span>
-      <p class="rm-kicker">ارسال خودکار ساعت ۹ صبح به وقت تهران</p>
+      <p class="rm-kicker">ارسال خودکار ساعت ۹ صبح به وقت تهران + هنگام باز کردن سایت</p>
       <h1 class="grad-text">یادآوری‌ها</h1>
-      <p>ماه‌گرد، سالگرد، تولدها و مناسبت‌های دستی شما بدون نیاز به نگه‌داشتن جزئیات شخصی، سر وقت به ایمیل مشترک یادآوری می‌شوند.</p>
+      <p>ماه‌گرد، سالگرد، تولدها و مناسبت‌های دستی شما با عنوان «یادآوری» در مرورگر کروم ثبت‌شده با ایمیل مشترک و به ایمیل مشترک یادآوری می‌شوند.</p>
       <div class="divider" aria-hidden="true"></div>
     </div>
 
@@ -60,33 +61,48 @@
 
     <div id="rm-status" role="status" aria-live="polite"></div>
 
-    <!-- فرم ورود اختیاری -->
-    <section id="rm-auth-panel" class="rm-panel rm-auth" aria-labelledby="rm-auth-heading" hidden>
-      <h2 id="rm-auth-heading">ورود به حساب مشترک Supabase</h2>
-      <p class="rm-sub">برای مشاهده رویدادها، افزودن رویداد دستی و ارسال ایمیل تست وارد شو.</p>
+    <!-- ورود اجباری با ایمیل مشترک برای دسترسی به بخش یادآوری‌ها و ثبت مرورگر کروم -->
+    <section id="rm-auth-panel" class="rm-panel rm-auth" aria-labelledby="rm-auth-heading">
+      <h2 id="rm-auth-heading">ورود با ایمیل مشترک برای یادآوری‌ها</h2>
+      <p class="rm-sub">برای ورود به بخش یادآوری‌ها و دریافت پیام‌های یادآوری در مرورگر کروم، ایمیل مشترک و رمز عبور را وارد کن. بعد از ورود، این مرورگر برای دریافت یادآوری‌ها ذخیره می‌شود.</p>
       <form id="rm-auth-form">
-        <label for="rm-auth-email">ایمیل</label>
-        <input id="rm-auth-email" type="email" autocomplete="email" dir="ltr" required placeholder="you@example.com">
+        <label for="rm-auth-email">ایمیل مشترک</label>
+        <input id="rm-auth-email" type="email" autocomplete="email" dir="ltr" required placeholder="shared@example.com">
         <label for="rm-auth-password">رمز عبور</label>
         <input id="rm-auth-password" type="password" autocomplete="current-password" dir="ltr" required placeholder="••••••••">
         <p id="rm-auth-error" class="rm-auth-error" role="alert" hidden></p>
         <div class="rm-form-actions">
-          <button type="submit" class="btn" id="rm-auth-submit">ورود</button>
-          <button type="button" class="btn btn-ghost" id="rm-auth-close">بستن</button>
+          <button type="submit" class="btn" id="rm-auth-submit">ورود و ثبت این مرورگر</button>
+          <button type="button" class="btn btn-ghost" id="rm-auth-close" hidden>بستن</button>
         </div>
       </form>
     </section>
 
-    <!-- ابزارهای اصلی: ارسال تست ایمیل + افزودن رویداد دستی + اعلان مرورگر اختیاری -->
-    <section class="rm-panel rm-toolbar" aria-label="مدیریت یادآوری‌ها">
+    <!-- تنظیمات اعلان یادآوری در مرورگر کروم -->
+    <section id="rm-chrome-panel" class="rm-panel rm-chrome-panel" aria-labelledby="rm-chrome-heading" hidden>
+      <div class="rm-chrome-head">
+        <div>
+          <h2 id="rm-chrome-heading">اعلان یادآوری در مرورگر کروم</h2>
+          <p id="rm-push-status" class="rm-sub">وضعیت اعلان کروم در حال بررسی است…</p>
+        </div>
+        <span id="rm-push-badge" class="rm-badge">بررسی…</span>
+      </div>
+      <p class="rm-sub">پیام‌ها با عنوان <strong>«یادآوری»</strong> (مثلاً «امروز سالگردتونه!» یا «امروز ماهگردتونه!») فقط برای مرورگرهایی که با ایمیل مشترک وارد و ثبت شده‌اند ارسال می‌شوند.</p>
+      <div class="rm-toolbar-actions rm-chrome-actions">
+        <label class="rm-push-row" for="rm-push-toggle">
+          <input id="rm-push-toggle" type="checkbox">
+          <span>فعال‌سازی اعلان کروم روی این دستگاه</span>
+        </label>
+        <button type="button" class="rm-chip-btn is-accent" id="rm-send-test-push">🔔 ارسال تست اعلان کروم</button>
+      </div>
+    </section>
+
+    <!-- ابزارهای اصلی: افزودن رویداد دستی + ارسال تست ایمیل -->
+    <section id="rm-toolbar" class="rm-panel rm-toolbar" aria-label="مدیریت یادآوری‌ها" hidden>
       <div class="rm-toolbar-actions">
         <button type="button" class="btn" id="rm-toggle-add" aria-expanded="false" aria-controls="rm-add-panel">+ افزودن رویداد دستی</button>
-        <button type="button" class="rm-chip-btn is-accent" id="rm-send-test">✉ ارسال تست به ایمیل مشترک</button>
+        <button type="button" class="rm-chip-btn" id="rm-send-test">✉ ارسال تست به ایمیل مشترک</button>
       </div>
-      <label class="rm-push-row" for="rm-push-toggle">
-        <input id="rm-push-toggle" type="checkbox">
-        <span>اعلان مرورگر (اختیاری — پیش‌فرض خاموش)</span>
-      </label>
     </section>
 
     <!-- فرم افزودن رویداد دستی -->
@@ -129,7 +145,7 @@
     </section>
 
     <!-- فهرست رویدادها با تاریخ شمسی، تاریخ بعدی میلادی و آخرین ارسال -->
-    <section class="rm-section" aria-labelledby="rm-list-heading">
+    <section id="rm-list-section" class="rm-section" aria-labelledby="rm-list-heading" hidden>
       <div class="rm-section-head">
         <h2 id="rm-list-heading">رویدادهای ثبت‌شده</h2>
         <span id="rm-count">۰ رویداد</span>
@@ -138,8 +154,8 @@
     </section>
 
     <section class="rm-panel rm-privacy-note">
-      <h3>حریم خصوصی ایمیل‌ها</h3>
-      <p class="rm-sub">متغیرهای ایمیل و کلید Resend فقط سمت سرور (Supabase Secrets) نگه داشته می‌شوند و هیچ‌وقت در کد صفحه نمی‌آیند. ایمیل‌های یادآوری فقط متن کوتاه مناسبت را دارند و شامل یادداشت، امتیاز یا جزئیات قرار نیستند.</p>
+      <h3>حریم خصوصی ایمیل‌ها و اعلان‌ها</h3>
+      <p class="rm-sub">کلیدهای محرمانه (Resend و کلید خصوصی Web Push) فقط سمت سرور ذخیره می‌شوند و هیچ‌وقت در کد صفحه نمی‌آیند. هر مرورگری که با ایمیل مشترک وارد شود، فقط در صورت فعال‌سازی اعلان پیام‌های یادآوری کوتاه را دریافت می‌کند و با خروج از حساب، اشتراک اعلان آن مرورگر حذف می‌شود.</p>
     </section>
   </main>
 
