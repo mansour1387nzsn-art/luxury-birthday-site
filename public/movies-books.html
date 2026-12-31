@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0726">
+  <title>فیلم و کتاب ما · مهدیه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/movies-books.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" defer></script>
+  <script src="/assets/supabase.js" defer></script>
+  <script src="/assets/stars.js" defer></script>
+  <script src="/assets/movies-books.js" defer></script>
+  <script src="/assets/music.js" defer></script>
+</head>
+<body class="mb-page" data-page="movies-books">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <main class="mb-wrap">
+    <!-- ناوبری بالای صفحه -->
+    <header class="mb-nav">
+      <a class="pill" href="/#notebooks">→ بازگشت به خانه</a>
+      <nav aria-label="بخش‌های سایت">
+        <a href="/movies-books" aria-current="page">فیلم و کتاب</a>
+        <a href="/shared-playlist">پلی‌لیست ما</a>
+        <a href="/our-rules">قانون‌هامون</a>
+        <a href="/daily-mood">مود روزانه</a>
+        <a href="/date-ideas">ایده‌های قرار</a>
+      </nav>
+    </header>
+
+    <div class="mb-heading">
+      <span class="mb-symbol" aria-hidden="true">🎬</span>
+      <p class="mb-kicker">لیست مشترک تماشا و مطالعه</p>
+      <h1 class="grad-text">فیلم و کتاب ما</h1>
+      <p>هر فیلم، سریال یا کتابی که می‌خوایم با هم ببینیم یا بخونیم رو اینجا نگه می‌داریم و بعد از تموم شدن امتیاز می‌دیم.</p>
+      <div class="divider" aria-hidden="true"></div>
+    </div>
+
+    <!-- نوار وضعیت همگام‌سازی Supabase / localStorage -->
+    <div id="mb-sync-bar" class="mb-sync-bar">
+      <div class="mb-sync-info">
+        <span class="mb-sync-dot" aria-hidden="true"></span>
+        <span id="mb-sync-text">در حال بررسی اتصال…</span>
+      </div>
+      <div>
+        <button type="button" class="mb-chip-btn is-accent" id="mb-open-auth" hidden>ورود برای همگام‌سازی</button>
+        <button type="button" class="mb-chip-btn" id="mb-logout" hidden>خروج</button>
+      </div>
+    </div>
+
+    <div id="mb-status" role="status" aria-live="polite"></div>
+
+    <!-- فرم ورود اختیاری به حساب مشترک Supabase -->
+    <section id="mb-auth-panel" class="mb-panel mb-auth" aria-labelledby="mb-auth-heading" hidden>
+      <h2 id="mb-auth-heading">ورود به حساب مشترک Supabase</h2>
+      <p class="mb-sub">برای همگام‌سازی بین دستگاه‌ها وارد شو (بدون ورود هم روی localStorage ذخیره می‌شه).</p>
+      <form id="mb-auth-form">
+        <label for="mb-auth-email">ایمیل</label>
+        <input id="mb-auth-email" type="email" autocomplete="email" dir="ltr" required placeholder="you@example.com">
+        <label for="mb-auth-password">رمز عبور</label>
+        <input id="mb-auth-password" type="password" autocomplete="current-password" dir="ltr" required placeholder="••••••••">
+        <p id="mb-auth-error" class="mb-auth-error" role="alert" hidden></p>
+        <div class="mb-form-actions">
+          <button type="submit" class="btn" id="mb-auth-submit">ورود</button>
+          <button type="button" class="btn btn-ghost" id="mb-auth-close">بستن</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- انتخاب اولیه هویت: فقط وقتی قبلاً انتخاب نشده نمایش داده می‌شود -->
+    <section id="mb-who-prompt" class="mb-panel mb-who-prompt" aria-labelledby="mb-who-title" hidden>
+      <h2 id="mb-who-title">الان با کدوم اسم وارد شدی؟</h2>
+      <p class="mb-sub">برای ثبت آیتم‌ها یکی رو انتخاب کن؛ هر موقع خواستی می‌تونی عوضش کنی.</p>
+      <div class="mb-actor-pills">
+        <button type="button" class="mb-actor-btn" data-actor="mahi" aria-pressed="false">ماهی</button>
+        <button type="button" class="mb-actor-btn" data-actor="kurosh" aria-pressed="false">کوروش</button>
+      </div>
+    </section>
+
+    <!-- نوار تغییر سریع بین ماهی (آبی) و کوروش (قرمز) -->
+    <section id="mb-actor-bar" class="mb-panel mb-actor-card" aria-label="افزوده‌شده توسط" hidden>
+      <div>
+        <strong>افزوده‌شده توسط</strong>
+        <p class="mb-sub">رنگ کارت‌های ماهی آبی و کوروش قرمزه.</p>
+      </div>
+      <div class="mb-actor-pills">
+        <button type="button" class="mb-actor-btn" data-actor="mahi" aria-pressed="true">ماهی</button>
+        <button type="button" class="mb-actor-btn" data-actor="kurosh" aria-pressed="false">کوروش</button>
+      </div>
+    </section>
+
+    <!-- آمار ساده (فقط عدد) و انتخاب تصادفی -->
+    <section class="mb-panel mb-hero-bar" aria-label="آمار و انتخاب تصادفی">
+      <div class="mb-stats">
+        <div class="mb-stat">
+          <strong id="mb-stat-month">۰</strong>
+          <span>تمام‌شده این ماه</span>
+        </div>
+        <div class="mb-stat is-mahi">
+          <strong id="mb-stat-mahi">—</strong>
+          <span>میانگین ماهی</span>
+        </div>
+        <div class="mb-stat is-kurosh">
+          <strong id="mb-stat-kurosh">—</strong>
+          <span>میانگین کوروش</span>
+        </div>
+      </div>
+      <div class="mb-hero-cta">
+        <button type="button" class="mb-random-btn" id="mb-random-btn">
+          <span class="mb-dice" aria-hidden="true">🎲</span>
+          <span>یه انتخاب بده</span>
+        </button>
+        <button type="button" class="mb-chip-btn is-accent" id="mb-toggle-add" aria-expanded="false" aria-controls="mb-add-panel">+ افزودن آیتم</button>
+      </div>
+    </section>
+
+    <!-- کارت نمایش نتیجه تصادفی -->
+    <section id="mb-spotlight" class="mb-panel mb-spotlight" aria-live="polite" hidden></section>
+
+    <!-- فرم افزودن آیتم جدید (عنوان الزامی، بقیه اختیاری) -->
+    <section id="mb-add-panel" class="mb-panel" aria-labelledby="mb-add-heading" hidden>
+      <h2 id="mb-add-heading">افزودن فیلم، سریال یا کتاب</h2>
+      <form id="mb-add-form">
+        <div class="mb-form-grid">
+          <div class="mb-field mb-span-2">
+            <label for="mb-new-title">عنوان (الزامی)</label>
+            <input id="mb-new-title" type="text" maxlength="160" required placeholder="مثلاً: درباره الی یا شازده کوچولو">
+          </div>
+          <div class="mb-field">
+            <label for="mb-new-type">نوع</label>
+            <select id="mb-new-type">
+              <option value="movie">فیلم</option>
+              <option value="series">سریال</option>
+              <option value="book">کتاب</option>
+            </select>
+          </div>
+          <div class="mb-field">
+            <label for="mb-new-status">وضعیت</label>
+            <select id="mb-new-status">
+              <option value="want">می‌خوایم ببینیم / بخونیم</option>
+              <option value="in_progress">در حال انجام</option>
+              <option value="done">تمام شده</option>
+            </select>
+          </div>
+          <div class="mb-field">
+            <label for="mb-new-rating-mahi">امتیاز ماهی (۱ تا ۱۰، اختیاری)</label>
+            <input id="mb-new-rating-mahi" type="number" min="1" max="10" step="1" placeholder="مثلاً: ۹">
+          </div>
+          <div class="mb-field">
+            <label for="mb-new-rating-kurosh">امتیاز کوروش (۱ تا ۱۰، اختیاری)</label>
+            <input id="mb-new-rating-kurosh" type="number" min="1" max="10" step="1" placeholder="مثلاً: ۸">
+          </div>
+          <div class="mb-field mb-span-2">
+            <div class="mb-label-row">
+              <label for="mb-new-note">یادداشت کوتاه (اختیاری)</label>
+              <span id="mb-new-char" class="mb-char">۰ / ۳۰۰</span>
+            </div>
+            <textarea id="mb-new-note" maxlength="300" placeholder="مثلاً: پیشنهادی برای آخر هفته…"></textarea>
+          </div>
+        </div>
+        <div class="mb-form-actions">
+          <button type="submit" class="btn" id="mb-add-btn">ذخیره در لیست</button>
+          <button type="button" class="btn btn-ghost" id="mb-cancel-add">بستن</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- فیلترها، جستجو و پشتیبان‌گیری JSON -->
+    <section class="mb-panel" aria-label="فیلتر و جستجو">
+      <div class="mb-filter-grid">
+        <div class="mb-field mb-search-field">
+          <label for="mb-search">جستجو در عنوان</label>
+          <input id="mb-search" type="search" placeholder="نام فیلم، سریال یا کتاب…">
+        </div>
+        <div class="mb-field">
+          <label for="mb-filter-type">نوع</label>
+          <select id="mb-filter-type">
+            <option value="all">همه</option>
+            <option value="movie">فیلم</option>
+            <option value="series">سریال</option>
+            <option value="book">کتاب</option>
+          </select>
+        </div>
+        <div class="mb-field">
+          <label for="mb-filter-status">وضعیت</label>
+          <select id="mb-filter-status">
+            <option value="all">همه</option>
+            <option value="want">می‌خوایم ببینیم / بخونیم</option>
+            <option value="in_progress">در حال انجام</option>
+            <option value="done">تمام شده</option>
+          </select>
+        </div>
+        <div class="mb-field">
+          <label for="mb-filter-actor">افزوده‌شده توسط</label>
+          <select id="mb-filter-actor">
+            <option value="all">هر دو</option>
+            <option value="mahi">ماهی</option>
+            <option value="kurosh">کوروش</option>
+          </select>
+        </div>
+      </div>
+      <div class="mb-filter-footer">
+        <span id="mb-filter-count">۰ آیتم</span>
+        <div class="mb-backup-row">
+          <button type="button" class="mb-chip-btn" id="mb-clear-filters">پاک کردن فیلترها</button>
+          <button type="button" class="mb-chip-btn is-accent" id="mb-export-json">خروجی JSON</button>
+          <label class="mb-chip-btn mb-file-label" for="mb-import-json">ورودی JSON</label>
+          <input id="mb-import-json" type="file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </section>
+
+    <!-- لیست کارت‌های فیلم، سریال و کتاب -->
+    <section class="mb-section" aria-labelledby="mb-list-heading">
+      <div class="mb-section-head">
+        <h2 id="mb-list-heading">لیست مشترک ما</h2>
+        <span id="mb-list-count">۰ آیتم</span>
+      </div>
+      <div id="mb-list" class="mb-grid"></div>
+    </section>
+  </main>
+
+  <!-- مودال تکمیل و امتیازدهی دو نفر وقتی وضعیت به «تمام شده» می‌رسد -->
+  <div id="mb-done-backdrop" class="mb-modal-backdrop" hidden>
+    <section class="mb-panel mb-modal" role="dialog" aria-modal="true" aria-labelledby="mb-done-heading">
+      <h2 id="mb-done-heading">ثبت امتیاز و یادداشت پایانی</h2>
+      <p id="mb-done-title" class="mb-sub"></p>
+      <form id="mb-done-form">
+        <div class="mb-form-grid">
+          <div class="mb-field">
+            <label for="mb-done-rating-mahi">امتیاز ماهی (۱ تا ۱۰)</label>
+            <input id="mb-done-rating-mahi" type="number" min="1" max="10" step="1" placeholder="اختیاری">
+          </div>
+          <div class="mb-field">
+            <label for="mb-done-rating-kurosh">امتیاز کوروش (۱ تا ۱۰)</label>
+            <input id="mb-done-rating-kurosh" type="number" min="1" max="10" step="1" placeholder="اختیاری">
+          </div>
+          <div class="mb-field mb-span-2">
+            <div class="mb-label-row">
+              <label for="mb-done-note">یادداشت کوتاه (اختیاری)</label>
+              <span id="mb-done-char" class="mb-char">۰ / ۳۰۰</span>
+            </div>
+            <textarea id="mb-done-note" maxlength="300" placeholder="حس‌تون بعد از دیدنش یا خوندنش چی بود؟"></textarea>
+          </div>
+        </div>
+        <div class="mb-form-actions">
+          <button type="submit" class="btn" id="mb-done-save">ثبت به عنوان تمام شده</button>
+          <button type="button" class="btn btn-ghost" id="mb-done-cancel">انصراف</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- مودال ویرایش کامل آیتم -->
+  <div id="mb-edit-backdrop" class="mb-modal-backdrop" hidden>
+    <section class="mb-panel mb-modal" role="dialog" aria-modal="true" aria-labelledby="mb-edit-heading">
+      <h2 id="mb-edit-heading">ویرایش آیتم</h2>
+      <form id="mb-edit-form">
+        <div class="mb-form-grid">
+          <div class="mb-field mb-span-2">
+            <label for="mb-edit-title">عنوان (الزامی)</label>
+            <input id="mb-edit-title" type="text" maxlength="160" required>
+          </div>
+          <div class="mb-field">
+            <label for="mb-edit-type">نوع</label>
+            <select id="mb-edit-type">
+              <option value="movie">فیلم</option>
+              <option value="series">سریال</option>
+              <option value="book">کتاب</option>
+            </select>
+          </div>
+          <div class="mb-field">
+            <label for="mb-edit-status">وضعیت</label>
+            <select id="mb-edit-status">
+              <option value="want">می‌خوایم ببینیم / بخونیم</option>
+              <option value="in_progress">در حال انجام</option>
+              <option value="done">تمام شده</option>
+            </select>
+          </div>
+          <div class="mb-field">
+            <label for="mb-edit-rating-mahi">امتیاز ماهی (۱ تا ۱۰)</label>
+            <input id="mb-edit-rating-mahi" type="number" min="1" max="10" step="1" placeholder="اختیاری">
+          </div>
+          <div class="mb-field">
+            <label for="mb-edit-rating-kurosh">امتیاز کوروش (۱ تا ۱۰)</label>
+            <input id="mb-edit-rating-kurosh" type="number" min="1" max="10" step="1" placeholder="اختیاری">
+          </div>
+          <div class="mb-field mb-span-2">
+            <div class="mb-label-row">
+              <label for="mb-edit-note">یادداشت کوتاه</label>
+              <span id="mb-edit-char" class="mb-char">۰ / ۳۰۰</span>
+            </div>
+            <textarea id="mb-edit-note" maxlength="300"></textarea>
+          </div>
+        </div>
+        <div class="mb-form-actions">
+          <button type="submit" class="btn" id="mb-edit-save">ذخیره تغییرات</button>
+          <button type="button" class="btn btn-ghost" id="mb-edit-cancel">انصراف</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <noscript><p style="text-align:center;padding:2rem;color:#fff">برای استفاده از فیلم و کتاب ما، جاوااسکریپت باید فعال باشد.</p></noscript>
+</body>
+</html>

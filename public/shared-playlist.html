@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0726">
+  <title>پلی‌لیست ما · مهدیه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/shared-playlist.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" defer></script>
+  <script src="/assets/supabase.js" defer></script>
+  <script src="/assets/stars.js" defer></script>
+  <script src="/assets/shared-playlist.js" defer></script>
+  <script src="/assets/music.js" defer></script>
+</head>
+<body class="sp-page" data-page="shared-playlist">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <main class="sp-wrap">
+    <!-- ناوبری بالای صفحه -->
+    <header class="sp-nav">
+      <a class="pill" href="/#notebooks">→ بازگشت به خانه</a>
+      <nav aria-label="بخش‌های سایت">
+        <a href="/shared-playlist" aria-current="page">پلی‌لیست ما</a>
+        <a href="/movies-books">فیلم و کتاب</a>
+        <a href="/our-rules">قانون‌هامون</a>
+        <a href="/daily-mood">مود روزانه</a>
+        <a href="/date-ideas">ایده‌های قرار</a>
+      </nav>
+    </header>
+
+    <div class="sp-heading">
+      <span class="sp-symbol" aria-hidden="true">🎧</span>
+      <p class="sp-kicker">آهنگ‌هایی که یادمون می‌ندازه همو</p>
+      <h1 class="grad-text">پلی‌لیست ما</h1>
+      <p>لینک یوتیوب یا اسپاتیفای بذار تا همین‌جا پخش بشه، و بگو چرا این آهنگ برات مهمه.</p>
+      <div class="divider" aria-hidden="true"></div>
+    </div>
+
+    <!-- نوار وضعیت همگام‌سازی Supabase / localStorage -->
+    <div id="sp-sync-bar" class="sp-sync-bar">
+      <div class="sp-sync-info">
+        <span class="sp-sync-dot" aria-hidden="true"></span>
+        <span id="sp-sync-text">در حال بررسی اتصال…</span>
+      </div>
+      <div>
+        <button type="button" class="sp-chip-btn is-accent" id="sp-open-auth" hidden>ورود برای همگام‌سازی</button>
+        <button type="button" class="sp-chip-btn" id="sp-logout" hidden>خروج</button>
+      </div>
+    </div>
+
+    <div id="sp-status" role="status" aria-live="polite"></div>
+
+    <!-- فرم ورود اختیاری به Supabase -->
+    <section id="sp-auth-panel" class="sp-panel sp-auth" aria-labelledby="sp-auth-heading" hidden>
+      <h2 id="sp-auth-heading">ورود به حساب مشترک Supabase</h2>
+      <p class="sp-sub">برای همگام‌سازی پلی‌لیست بین دستگاه‌ها وارد شو (بدون ورود هم روی localStorage ذخیره می‌شه).</p>
+      <form id="sp-auth-form">
+        <label for="sp-auth-email">ایمیل</label>
+        <input id="sp-auth-email" type="email" autocomplete="email" dir="ltr" required placeholder="you@example.com">
+        <label for="sp-auth-password">رمز عبور</label>
+        <input id="sp-auth-password" type="password" autocomplete="current-password" dir="ltr" required placeholder="••••••••">
+        <p id="sp-auth-error" class="sp-auth-error" role="alert" hidden></p>
+        <div class="sp-form-actions">
+          <button type="submit" class="btn" id="sp-auth-submit">ورود</button>
+          <button type="button" class="btn btn-ghost" id="sp-auth-close">بستن</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- انتخابگر هویت (ماهی = آبی، کوروش = قرمز) -->
+    <section id="sp-actor-bar" class="sp-panel sp-actor-card" aria-label="افزوده‌شده توسط">
+      <div>
+        <strong>افزوده‌شده توسط</strong>
+        <p class="sp-sub">رنگ کارت‌های ماهی آبی و کوروش قرمزه. حذف آهنگ طرف مقابل تأیید دوباره می‌خواد.</p>
+      </div>
+      <div class="sp-actor-pills">
+        <button type="button" class="sp-actor-btn" data-actor="mahi" aria-pressed="true">ماهی</button>
+        <button type="button" class="sp-actor-btn" data-actor="kurosh" aria-pressed="false">کوروش</button>
+      </div>
+    </section>
+
+    <!-- فرم افزودن آهنگ جدید -->
+    <section class="sp-panel" aria-labelledby="sp-add-heading">
+      <h2 id="sp-add-heading">افزودن آهنگ به پلی‌لیست</h2>
+      <form id="sp-add-form">
+        <div class="sp-form-grid">
+          <div class="sp-field">
+            <label for="sp-new-title">عنوان آهنگ (الزامی)</label>
+            <input id="sp-new-title" type="text" maxlength="160" required placeholder="مثلاً: Ta Betoonam">
+          </div>
+          <div class="sp-field">
+            <label for="sp-new-artist">هنرمند</label>
+            <input id="sp-new-artist" type="text" maxlength="160" placeholder="مثلاً: Behzad Leito, Isam">
+          </div>
+          <div class="sp-field sp-span-2">
+            <label for="sp-new-url">لینک یوتیوب یا اسپاتیفای (اختیاری — پخش‌کننده خودکار)</label>
+            <input id="sp-new-url" type="url" maxlength="500" dir="ltr" placeholder="https://open.spotify.com/track/... یا https://youtu.be/...">
+          </div>
+          <div class="sp-field sp-span-2">
+            <div class="sp-label-row">
+              <label for="sp-new-note">چرا این آهنگ مهمه؟ (اختیاری)</label>
+              <span id="sp-new-char" class="sp-char">۰ / ۲۰۰</span>
+            </div>
+            <textarea id="sp-new-note" maxlength="200" placeholder="یه خاطره‌ی کوچیک یا حس‌ت از این آهنگ…"></textarea>
+          </div>
+        </div>
+        <div class="sp-form-actions">
+          <button type="submit" class="btn" id="sp-add-btn">افزودن آهنگ</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- جستجو و پشتیبان‌گیری JSON -->
+    <section class="sp-panel" aria-label="جستجو و پشتیبان‌گیری">
+      <div class="sp-toolbar">
+        <div class="sp-search-wrap">
+          <input id="sp-search" type="search" placeholder="جستجو روی عنوان آهنگ یا نام هنرمند…" aria-label="جستجو در پلی‌لیست">
+        </div>
+        <div class="sp-toolbar-right">
+          <span id="sp-count-label" class="sp-count-label">۰ آهنگ</span>
+          <button type="button" class="sp-chip-btn is-accent" id="sp-export-json">خروجی JSON</button>
+          <label class="sp-chip-btn sp-file-label" for="sp-import-json">ورودی JSON</label>
+          <input id="sp-import-json" type="file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </section>
+
+    <!-- لیست آهنگ‌های پلی‌لیست -->
+    <section class="sp-section" aria-labelledby="sp-list-heading">
+      <div class="sp-section-head">
+        <h2 id="sp-list-heading">آهنگ‌های ما</h2>
+        <span id="sp-reorder-hint">با دکمه‌های ↑ و ↓ می‌تونی ترتیب رو عوض کنی</span>
+      </div>
+      <div id="sp-list" class="sp-list"></div>
+    </section>
+  </main>
+
+  <!-- مودال ویرایش آهنگ -->
+  <div id="sp-edit-backdrop" class="sp-modal-backdrop" hidden>
+    <section class="sp-panel sp-modal" role="dialog" aria-modal="true" aria-labelledby="sp-edit-heading">
+      <h2 id="sp-edit-heading">ویرایش آهنگ</h2>
+      <form id="sp-edit-form">
+        <div class="sp-form-grid">
+          <div class="sp-field">
+            <label for="sp-edit-title">عنوان آهنگ (الزامی)</label>
+            <input id="sp-edit-title" type="text" maxlength="160" required>
+          </div>
+          <div class="sp-field">
+            <label for="sp-edit-artist">هنرمند</label>
+            <input id="sp-edit-artist" type="text" maxlength="160">
+          </div>
+          <div class="sp-field sp-span-2">
+            <label for="sp-edit-url">لینک یوتیوب یا اسپاتیفای</label>
+            <input id="sp-edit-url" type="url" maxlength="500" dir="ltr">
+          </div>
+          <div class="sp-field sp-span-2">
+            <div class="sp-label-row">
+              <label for="sp-edit-note">چرا این آهنگ مهمه؟</label>
+              <span id="sp-edit-char" class="sp-char">۰ / ۲۰۰</span>
+            </div>
+            <textarea id="sp-edit-note" maxlength="200"></textarea>
+          </div>
+        </div>
+        <div class="sp-form-actions">
+          <button type="submit" class="btn" id="sp-edit-save">ذخیره تغییرات</button>
+          <button type="button" class="btn btn-ghost" id="sp-edit-cancel">انصراف</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- مودال تأیید دوباره برای حذف آهنگ طرف مقابل -->
+  <div id="sp-del-backdrop" class="sp-modal-backdrop" hidden>
+    <section class="sp-panel sp-modal" role="dialog" aria-modal="true" aria-labelledby="sp-del-heading">
+      <h2 id="sp-del-heading">حذف آهنگ طرف مقابل</h2>
+      <p id="sp-del-text" class="sp-sub"></p>
+      <div class="sp-form-actions">
+        <button type="button" class="sp-chip-btn is-danger" id="sp-del-confirm">بله، حذفش کن</button>
+        <button type="button" class="sp-chip-btn" id="sp-del-cancel">انصراف</button>
+      </div>
+    </section>
+  </div>
+
+  <noscript><p style="text-align:center;padding:2rem;color:#fff">برای استفاده از پلی‌لیست ما، جاوااسکریپت باید فعال باشد.</p></noscript>
+</body>
+</html>
