@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0726">
+  <title>ایده‌های قرار دیت · مهدیه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/date-ideas.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" defer></script>
+  <script src="/assets/supabase.js" defer></script>
+  <script src="/assets/stars.js" defer></script>
+  <script src="/assets/date-ideas-data.js" defer></script>
+  <script src="/assets/date-ideas.js" defer></script>
+  <script src="/assets/music.js" defer></script>
+</head>
+<body class="di-page" data-page="date-ideas">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <main class="di-wrap">
+    <header class="di-nav">
+      <a class="pill" href="/#notebooks">→ بازگشت به خانه</a>
+      <nav aria-label="بخش‌های سایت">
+        <a href="/date-ideas" aria-current="page">ایده‌های قرار</a>
+        <a href="/memories">دفتر خاطرات</a>
+        <a href="/daily-notes">حرف‌های روزانه</a>
+        <a href="/shared-wishes">آرزوهای مشترک</a>
+      </nav>
+    </header>
+
+    <div class="di-heading">
+      <span class="di-symbol" aria-hidden="true">✦</span>
+      <p class="di-kicker">ایده‌های قرار دیت</p>
+      <h1 class="grad-text">قرار بعدی‌مون کجا باشه؟</h1>
+      <p>بین ۴۹ ایده‌ی اولیه جستجو و فیلتر کن، یه پیشنهاد تصادفی بگیر و قرارهایی که رفتیم رو با تاریخ و یادداشت ماندگار کن.</p>
+      <div class="divider" aria-hidden="true"></div>
+    </div>
+
+    <div id="di-sync-bar" class="di-sync-bar">
+      <div class="di-sync-info">
+        <span class="di-sync-dot" aria-hidden="true"></span>
+        <span id="di-sync-text">در حال بررسی اتصال…</span>
+      </div>
+      <div class="di-sync-actions">
+        <button type="button" class="di-chip-btn is-accent" id="di-open-auth" hidden>ورود برای ذخیره</button>
+        <button type="button" class="di-chip-btn" id="di-logout" hidden>خروج</button>
+      </div>
+    </div>
+
+    <div id="di-status" role="status" aria-live="polite"></div>
+
+    <section id="di-auth-panel" class="di-panel di-auth" aria-labelledby="di-auth-heading" hidden>
+      <h2 id="di-auth-heading">ورود برای همگام‌سازی بین دستگاه‌ها</h2>
+      <p>همه ایده‌ها را می‌توانی بدون ورود ببینی و فیلتر کنی؛ برای افزودن ایده جدید و علامت «انجام شد» با حساب Supabase وارد شو.</p>
+      <form id="di-auth-form">
+        <label for="di-auth-email">ایمیل</label>
+        <input id="di-auth-email" type="email" autocomplete="email" dir="ltr" required placeholder="you@example.com">
+        <label for="di-auth-password">رمز عبور</label>
+        <input id="di-auth-password" type="password" autocomplete="current-password" dir="ltr" required placeholder="••••••••">
+        <p id="di-auth-error" class="di-auth-error" role="alert" hidden></p>
+        <div class="di-form-actions">
+          <button type="submit" class="btn" id="di-auth-submit">ورود</button>
+          <button type="button" class="btn btn-ghost" id="di-auth-close">بستن</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="di-panel di-hero-bar" aria-label="آمار و انتخاب تصادفی">
+      <div class="di-stats">
+        <div class="di-stat"><strong id="di-stat-total">۴۹</strong><span>کل ایده‌ها</span></div>
+        <div class="di-stat"><strong id="di-stat-want">۴۹</strong><span>می‌خوایم امتحان کنیم</span></div>
+        <div class="di-stat"><strong id="di-stat-done">۰</strong><span>انجام‌شده‌ها</span></div>
+      </div>
+      <div class="di-hero-cta">
+        <button type="button" class="di-random-btn" id="di-random-btn">
+          <span class="di-dice" aria-hidden="true">🎲</span>
+          <span>یه ایده بده</span>
+        </button>
+        <button type="button" class="di-chip-btn" id="di-toggle-add" aria-expanded="false" aria-controls="di-add-panel">
+          + افزودن ایده جدید
+        </button>
+      </div>
+    </section>
+
+    <section id="di-spotlight" class="di-panel di-spotlight" aria-live="polite" hidden></section>
+
+    <section id="di-add-panel" class="di-panel di-add-panel" aria-labelledby="di-add-heading" hidden>
+      <h2 id="di-add-heading">ثبت ایده‌ی جدید</h2>
+      <form id="di-add-form">
+        <div class="di-form-grid">
+          <div class="di-field di-span-2">
+            <label for="di-new-title">عنوان ایده (الزامی)</label>
+            <input id="di-new-title" required placeholder="مثلاً: بستنی‌خوری شبانه توی پارک">
+          </div>
+          <div class="di-field di-span-2">
+            <label for="di-new-desc">توضیح کوتاه (اختیاری)</label>
+            <textarea id="di-new-desc" placeholder="یه توضیح کوتاه درباره‌ی این قرار…"></textarea>
+          </div>
+          <div class="di-field">
+            <label for="di-new-category">دسته‌بندی (اختیاری)</label>
+            <select id="di-new-category"></select>
+          </div>
+          <div class="di-field">
+            <label for="di-new-budget">بودجه (اختیاری)</label>
+            <select id="di-new-budget"></select>
+          </div>
+          <div class="di-field">
+            <label for="di-new-duration">مدت زمان تقریبی (اختیاری)</label>
+            <input id="di-new-duration" placeholder="مثلاً: ۱ تا ۲ ساعت">
+          </div>
+          <div class="di-field">
+            <label for="di-new-setting">محیط (اختیاری)</label>
+            <select id="di-new-setting"></select>
+          </div>
+        </div>
+        <div class="di-form-actions">
+          <button type="submit" class="btn">ذخیره ایده</button>
+          <button type="button" class="btn btn-ghost" id="di-cancel-add">انصراف</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="di-panel di-filters" aria-label="فیلتر و جستجوی ایده‌ها">
+      <div class="di-filter-grid">
+        <div class="di-field di-search-field">
+          <label for="di-search">جستجو</label>
+          <input id="di-search" type="search" placeholder="عنوان، توضیح یا دسته…">
+        </div>
+        <div class="di-field">
+          <label for="di-filter-category">دسته‌بندی</label>
+          <select id="di-filter-category"></select>
+        </div>
+        <div class="di-field">
+          <label for="di-filter-budget">بودجه</label>
+          <select id="di-filter-budget"></select>
+        </div>
+        <div class="di-field">
+          <label for="di-filter-duration">مدت زمان</label>
+          <select id="di-filter-duration"></select>
+        </div>
+        <div class="di-field">
+          <label for="di-filter-setting">محیط</label>
+          <select id="di-filter-setting"></select>
+        </div>
+      </div>
+      <div class="di-filter-footer">
+        <span id="di-filter-count">نمایش ۴۹ ایده از ۴۹</span>
+        <button type="button" class="di-chip-btn" id="di-clear-filters">پاک کردن فیلترها</button>
+      </div>
+    </section>
+
+    <section class="di-section" aria-labelledby="di-want-heading">
+      <div class="di-section-head">
+        <h2 id="di-want-heading">می‌خوایم امتحان کنیم</h2>
+        <span id="di-want-count">۴۹ ایده</span>
+      </div>
+      <div id="di-want-grid" class="di-grid"></div>
+    </section>
+
+    <section class="di-section" aria-labelledby="di-done-heading">
+      <div class="di-section-head">
+        <h2 id="di-done-heading">انجام‌شده‌ها 💗</h2>
+        <span id="di-done-count">۰ ایده</span>
+      </div>
+      <div id="di-done-grid" class="di-grid"></div>
+    </section>
+  </main>
+
+  <div id="di-done-backdrop" class="di-modal-backdrop" hidden>
+    <section class="di-panel di-modal" role="dialog" aria-modal="true" aria-labelledby="di-done-modal-heading">
+      <h2 id="di-done-modal-heading">ثبت انجام شدن قرار</h2>
+      <p id="di-done-modal-title" class="di-modal-sub"></p>
+      <form id="di-done-form">
+        <div class="di-field">
+          <label for="di-done-date">تاریخ قرار</label>
+          <input id="di-done-date" type="date" required>
+        </div>
+        <div class="di-field">
+          <label for="di-done-note">یادداشت کوتاه بعد از قرار (اختیاری)</label>
+          <textarea id="di-done-note" placeholder="چطور بود؟ قشنگ‌ترین لحظه‌ش چی بود؟"></textarea>
+        </div>
+        <div class="di-form-actions">
+          <button type="submit" class="btn" id="di-done-save">ذخیره در انجام‌شده‌ها</button>
+          <button type="button" class="btn btn-ghost" id="di-done-cancel">انصراف</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <noscript><p style="text-align:center;padding:2rem;color:#fff">برای استفاده از ایده‌های قرار دیت، جاوااسکریپت باید فعال باشد.</p></noscript>
+</body>
+</html>
