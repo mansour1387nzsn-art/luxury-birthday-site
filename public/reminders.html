@@ -99,24 +99,26 @@
             <input id="rm-new-title" type="text" maxlength="120" required placeholder="مثلاً: اولین سفرمون یا شام سالگرد">
           </div>
           <div class="rm-field">
-            <label for="rm-new-year">سال شمسی (برای یک بار الزامی)</label>
-            <input id="rm-new-year" type="number" min="1380" max="1500" placeholder="مثلاً: ۱۴۰۵">
+            <label for="rm-new-repeat">تکرار</label>
+            <select id="rm-new-repeat">
+              <option value="yearly">هر سال</option>
+              <option value="monthly">هر ماه</option>
+              <option value="once">یک بار</option>
+            </select>
           </div>
           <div class="rm-field">
+            <label id="rm-new-day-label" for="rm-new-day">روز شمسی</label>
+            <input id="rm-new-day" type="number" min="1" max="31" required placeholder="مثلاً: ۱۵">
+          </div>
+          <div class="rm-field" id="rm-new-month-field">
             <label for="rm-new-month">ماه شمسی</label>
             <select id="rm-new-month"></select>
           </div>
           <div class="rm-field">
-            <label for="rm-new-day">روز شمسی</label>
-            <input id="rm-new-day" type="number" min="1" max="31" required placeholder="مثلاً: ۱۵">
+            <label id="rm-new-year-label" for="rm-new-year">سال شمسی (برای یک بار الزامی)</label>
+            <input id="rm-new-year" type="number" min="1380" max="1500" placeholder="مثلاً: ۱۴۰۵">
           </div>
-          <div class="rm-field">
-            <label for="rm-new-repeat">تکرار</label>
-            <select id="rm-new-repeat">
-              <option value="yearly">هر سال</option>
-              <option value="once">یک بار</option>
-            </select>
-          </div>
+          <p id="rm-repeat-hint" class="rm-sub rm-span-2" hidden>در تکرار ماهانه، یادآوری در همین روز از هر ماه می‌آید (برای روز ۳۱ یا ۳۰ در ماه‌های کوتاه‌تر، آخرین روز ماه). سال شروع اختیاری است و در صورت خالی‌ماندن از همین ماه شروع می‌شود.</p>
         </div>
         <div class="rm-form-actions">
           <button type="submit" class="btn" id="rm-add-save">ذخیره رویداد</button>
