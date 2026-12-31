@@ -218,7 +218,7 @@
 
   function mountTrigger() {
     if (document.querySelector('.th-trigger')) return;
-    const host = document.querySelector('header.nav .wrap, header.mb-nav, header.sp-nav, header.or-nav, header.dm-nav, header.di-nav, header.nb-nav, header.rm-nav');
+    const host = document.querySelector('header.nav .wrap, header.mb-nav, header.sp-nav, header.or-nav, header.dm-nav, header.di-nav, header.nb-nav, header.rm-nav, header.bk-nav');
     if (!host) return;
     triggerBtn = document.createElement('button');
     triggerBtn.type = 'button';

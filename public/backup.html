@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0726">
+  <script>(function(){try{var k=localStorage.getItem('mahdieh-theme-v1')||'dark',m={rose:'#FFF6F7','paris-night':'#1B1424','desert-sunset':'#FFF4E6',rainforest:'#111A16','calm-ocean':'#EEF6FA','autumn-cafe':'#F7F0E8','neon-city':'#0B0B14',galaxy:'#0D1330',lilac:'#F6F2FB','luxury-gold':'#0F0F0F',light:'#f8f3ff',dark:'#07061a'},l={rose:1,'desert-sunset':1,'calm-ocean':1,'autumn-cafe':1,lilac:1,light:1},r=k==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):(m[k]?k:'dark'),d=document.documentElement;d.setAttribute('data-theme',r);d.setAttribute('data-theme-mode',l[r]?'light':'dark');d.setAttribute('data-theme-pref',k);var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.setAttribute('content',m[r]);}catch(e){}})();</script>
+  <title>پشتیبان‌گیری کامل · مهدیه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/backup.css">
+  <link rel="stylesheet" href="/assets/global-search.css">
+  <link rel="stylesheet" href="/assets/themes.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" defer></script>
+  <script src="/assets/supabase.js" defer></script>
+  <script src="/assets/stars.js" defer></script>
+  <script src="/assets/backup.js" defer></script>
+  <script src="/assets/global-search.js" defer></script>
+  <script src="/assets/themes.js" defer></script>
+  <script src="/assets/music.js" defer></script>
+</head>
+<body class="bk-page" data-page="backup">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <main class="bk-wrap">
+    <header class="bk-nav">
+      <a class="pill" href="/#notebooks">→ بازگشت به خانه</a>
+      <nav aria-label="بخش‌های سایت">
+        <a href="/backup" aria-current="page">پشتیبان‌گیری</a>
+        <a href="/reminders">یادآوری‌ها</a>
+        <a href="/movies-books">فیلم و کتاب</a>
+        <a href="/shared-playlist">پلی‌لیست ما</a>
+        <a href="/our-rules">قانون‌هامون</a>
+      </nav>
+    </header>
+
+    <div class="bk-heading">
+      <span class="bk-symbol" aria-hidden="true">🛡️</span>
+      <p class="bk-kicker">حفاظت از تمام خاطرات ماهی و کوروش</p>
+      <h1 class="grad-text">پشتیبان‌گیری کامل</h1>
+      <p>همه‌ی داده‌های سایت (تنظیمات، تاریخچه‌ها، یادآوری‌ها و بخش‌های Supabase) را در یک فایل JSON ذخیره کن و هر وقت لازم شد ایمن برگردان.</p>
+      <div class="divider" aria-hidden="true"></div>
+    </div>
+
+    <!-- یادآور ماهانه‌ی پشتیبان‌گیری -->
+    <div id="bk-monthly-banner" class="bk-panel bk-reminder-banner" role="status" hidden>
+      <span id="bk-monthly-text"></span>
+      <button type="button" class="bk-chip-btn is-accent" id="bk-banner-export">الان پشتیبان بگیر</button>
+    </div>
+
+    <div id="bk-sync-bar" class="bk-sync-bar">
+      <div class="bk-sync-info">
+        <span class="bk-sync-dot" aria-hidden="true"></span>
+        <span id="bk-sync-text">در حال بررسی وضعیت ذخیره‌سازی…</span>
+      </div>
+      <span id="bk-last-backup" class="bk-sub"></span>
+    </div>
+
+    <div id="bk-status" role="status" aria-live="polite"></div>
+
+    <!-- ۱) حجم ذخیره‌سازی مرورگر و هشدار نزدیک شدن به سقف ۵ مگابایت -->
+    <section class="bk-panel" aria-labelledby="bk-quota-heading">
+      <div class="bk-quota-head">
+        <h2 id="bk-quota-heading">وضعیت حجم داده‌های مرورگر</h2>
+        <span id="bk-quota-label" class="bk-sub">۰ کیلوبایت از ۵ مگابایت</span>
+      </div>
+      <div class="bk-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bk-meter">
+        <div id="bk-meter-fill" class="bk-meter-fill"></div>
+      </div>
+      <p id="bk-quota-warn" class="bk-warn" hidden></p>
+      <p class="bk-sub">عکس‌های آپلودشده در «دفتر خاطرات» به‌جای base64 سنگین در فضای خصوصی Supabase Storage ذخیره می‌شوند؛ بنابراین حجم مرورگر سبک می‌ماند.</p>
+    </section>
+
+    <!-- ۲) دریافت خروجی کامل -->
+    <section class="bk-panel" aria-labelledby="bk-export-heading">
+      <h2 id="bk-export-heading">ساخت و دانلود فایل پشتیبان</h2>
+      <p class="bk-sub">خروجی به شکل <code>backup-YYYY-MM-DD.json</code> شامل فیلد <code>version</code>، تاریخ ساخت، همه‌ی کلیدهای محلی (از جمله تنظیمات یادآوری، تم، جستجوهای اخیر و تاریخچه‌ها) و جداول Supabase (بدون توکن‌های ورود) دانلود می‌شود.</p>
+      <div class="bk-actions">
+        <button type="button" class="btn" id="bk-export-btn">⬇ دانلود پشتیبان کامل (JSON)</button>
+        <button type="button" class="bk-chip-btn is-danger" id="bk-clear-local-btn">حذف کامل داده‌های محلی</button>
+      </div>
+    </section>
+
+    <!-- ۳) بازگردانی فایل پشتیبان با پیش‌نمایش جدولی -->
+    <section class="bk-panel" aria-labelledby="bk-restore-heading">
+      <h2 id="bk-restore-heading">بازگردانی از فایل پشتیبان</h2>
+      <p class="bk-sub">ابتدا فایل JSON را انتخاب کن تا خلاصه و جدول بخش‌ها نمایش داده شود. فایل‌های معیوب یا نسخه‌های ناسازگار بدون دست‌زدن به داده‌های فعلی رد می‌شوند.</p>
+
+      <div class="bk-upload-row">
+        <label class="bk-chip-btn is-accent bk-file-label" for="bk-file-input">📂 انتخاب فایل backup-*.json</label>
+        <input id="bk-file-input" type="file" accept="application/json,.json" hidden>
+        <span id="bk-file-name" class="bk-sub">هیچ فایلی انتخاب نشده</span>
+      </div>
+
+      <!-- پیش‌نمایش فایل انتخاب‌شده -->
+      <div id="bk-preview" class="bk-preview" hidden>
+        <p id="bk-preview-summary" class="bk-summary"></p>
+        <div class="bk-table-wrap">
+          <table class="bk-table">
+            <thead>
+              <tr>
+                <th>بخش</th>
+                <th>منبع</th>
+                <th>تعداد آیتم</th>
+              </tr>
+            </thead>
+            <tbody id="bk-preview-body"></tbody>
+          </table>
+        </div>
+        <div class="bk-actions">
+          <button type="button" class="btn" id="bk-merge-btn">ادغام با داده‌های فعلی</button>
+          <button type="button" class="bk-chip-btn is-danger" id="bk-replace-btn">جایگزین کردن کل داده‌ها</button>
+          <button type="button" class="bk-chip-btn" id="bk-cancel-preview">انصراف</button>
+        </div>
+        <p class="bk-sub">نکته: قبل از هر «جایگزین کردن»، به‌صورت خودکار یک پشتیبان جدید از وضعیت فعلی دانلود می‌شود. هنگام «ادغام»، موارد تکراری بر اساس <code>id</code> حذف می‌شوند.</p>
+      </div>
+    </section>
+
+    <!-- ۴) ابزار اختیاری فشرده‌سازی عکس base64 -->
+    <section class="bk-panel" aria-labelledby="bk-compress-heading">
+      <h2 id="bk-compress-heading">فشرده‌سازی عکس قبل از ذخیره (اختیاری)</h2>
+      <p class="bk-sub">اگر جایی از سایت عکس به‌صورت base64 استفاده شود، این ابزار عکس را قبل از ذخیره کوچک و فشرده می‌کند تا به سقف حافظه مرورگر نرسید.</p>
+      <div class="bk-upload-row">
+        <label class="bk-chip-btn bk-file-label" for="bk-compress-input">🖼️ تست فشرده‌سازی یک عکس</label>
+        <input id="bk-compress-input" type="file" accept="image/*" hidden>
+        <span id="bk-compress-result" class="bk-sub"></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- مودال تأیید دومرحله‌ای برای عملیات حساس (بازگردانی، جایگزینی، حذف کامل) -->
+  <div id="bk-confirm-backdrop" class="bk-modal-backdrop" hidden>
+    <section class="bk-panel bk-modal" role="dialog" aria-modal="true" aria-labelledby="bk-confirm-title">
+      <h2 id="bk-confirm-title">تأیید عملیات حساس</h2>
+      <p id="bk-confirm-text" class="bk-sub"></p>
+      <div class="bk-actions">
+        <button type="button" class="bk-chip-btn is-danger" id="bk-confirm-ok">تأیید و ادامه</button>
+        <button type="button" class="bk-chip-btn" id="bk-confirm-cancel">انصراف</button>
+      </div>
+    </section>
+  </div>
+
+  <noscript><p style="text-align:center;padding:2rem;color:#fff">برای استفاده از پشتیبان‌گیری کامل، جاوااسکریپت باید فعال باشد.</p></noscript>
+</body>
+</html>

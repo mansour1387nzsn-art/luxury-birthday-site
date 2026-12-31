@@ -98,8 +98,11 @@ function buildReminderMessage(
   targetJ: { jy: number; jm: number; jd: number }
 ): string | null {
   if (ev.type === "monthly") {
-    if (kind !== "on_day") return null; // ماه‌گرد فقط در روز خودش
+    if (kind !== "on_day") return null; // رویدادهای ماهانه فقط در روز خودش
     if (targetJ.jd !== ev.persian_day) return null;
+    if (ev.title.includes("پشتیبان")) {
+      return "وقت پشتیبان‌گیری ماهانه از داده‌های سایت رسیده. می‌تونی از بخش پشتیبان‌گیری یک فایل JSON ذخیره کنی.";
+    }
     const startY = ev.start_year ?? 1405;
     const startM = ev.start_month ?? 8;
     const months = (targetJ.jy - startY) * 12 + (targetJ.jm - startM);
