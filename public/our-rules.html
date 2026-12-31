@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0726">
+  <title>قانون‌هامون · مهدیه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/our-rules.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" defer></script>
+  <script src="/assets/supabase.js" defer></script>
+  <script src="/assets/stars.js" defer></script>
+  <script src="/assets/our-rules.js" defer></script>
+  <script src="/assets/music.js" defer></script>
+</head>
+<body class="or-page" data-page="our-rules">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <main class="or-wrap">
+    <header class="or-nav">
+      <a class="pill" href="/#notebooks">→ بازگشت به خانه</a>
+      <nav aria-label="بخش‌های سایت">
+        <a href="/our-rules" aria-current="page">قانون‌هامون</a>
+        <a href="/daily-mood">مود روزانه</a>
+        <a href="/date-ideas">ایده‌های قرار</a>
+        <a href="/memories">دفتر خاطرات</a>
+        <a href="/shared-wishes">آرزوهای مشترک</a>
+      </nav>
+    </header>
+
+    <div class="or-heading">
+      <span class="or-symbol" aria-hidden="true">📜</span>
+      <p class="or-kicker">قرارهای کوچیک و مهربونمون</p>
+      <h1 class="grad-text">قانون‌هامون</h1>
+      <p>اینجا لیست توافق‌های کوچیک‌مونه — بدون سخت‌گیری؛ هر چیزی که کمک می‌کنه حالمون کنار هم آروم‌تر و قشنگ‌تر باشه.</p>
+      <div class="divider" aria-hidden="true"></div>
+    </div>
+
+    <!-- نوار وضعیت Supabase / localStorage -->
+    <div id="or-sync-bar" class="or-sync-bar">
+      <div class="or-sync-info">
+        <span class="or-sync-dot" aria-hidden="true"></span>
+        <span id="or-sync-text">در حال بررسی اتصال…</span>
+      </div>
+      <div>
+        <button type="button" class="or-chip-btn is-accent" id="or-open-auth" hidden>ورود برای همگام‌سازی</button>
+        <button type="button" class="or-chip-btn" id="or-logout" hidden>خروج</button>
+      </div>
+    </div>
+
+    <div id="or-status" role="status" aria-live="polite"></div>
+
+    <!-- فرم ورود اختیاری به Supabase -->
+    <section id="or-auth-panel" class="or-panel or-auth" aria-labelledby="or-auth-heading" hidden>
+      <h2 id="or-auth-heading">ورود به حساب مشترک Supabase</h2>
+      <p class="or-sub">برای همگام‌سازی قانون‌ها و نظرها بین دستگاه‌ها وارد شو (بدون ورود هم روی localStorage ذخیره می‌شن).</p>
+      <form id="or-auth-form">
+        <label for="or-auth-email">ایمیل</label>
+        <input id="or-auth-email" type="email" autocomplete="email" dir="ltr" required placeholder="you@example.com">
+        <label for="or-auth-password">رمز عبور</label>
+        <input id="or-auth-password" type="password" autocomplete="current-password" dir="ltr" required placeholder="••••••••">
+        <p id="or-auth-error" class="or-auth-error" role="alert" hidden></p>
+        <div class="or-form-actions">
+          <button type="submit" class="btn" id="or-auth-submit">ورود</button>
+          <button type="button" class="btn btn-ghost" id="or-auth-close">بستن</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- انتخاب هویت مشترک (ماهی / کوروش) -->
+    <section class="or-panel or-actor-card" aria-label="افزوده‌شده توسط">
+      <div>
+        <strong>افزوده‌شده توسط</strong>
+        <p class="or-sub">هر وقت خواستی بین «ماهی» و «کوروش» جابه‌جا شو.</p>
+      </div>
+      <div class="or-actor-pills">
+        <button type="button" class="or-actor-btn" data-writer="mahi" aria-pressed="true">ماهی</button>
+        <button type="button" class="or-actor-btn" data-writer="kurosh" aria-pressed="false">کوروش</button>
+      </div>
+    </section>
+
+    <!-- فرم افزودن قانون جدید -->
+    <section class="or-panel" aria-labelledby="or-add-heading">
+      <h2 id="or-add-heading">افزودن یک توافق جدید</h2>
+      <form id="or-add-form">
+        <div class="or-label-row">
+          <label for="or-new-text">ترجیح می‌دیم چه قراری با هم بذاریم؟</label>
+          <span id="or-new-char" class="or-char">۰ / ۲۰۰</span>
+        </div>
+        <textarea id="or-new-text" maxlength="200" required placeholder="مثلاً: ترجیح می‌دیم قبل خواب گوشی رو بذاریم کنار و چند دقیقه حرف بزنیم."></textarea>
+        <div class="or-form-actions">
+          <button type="submit" class="btn" id="or-add-btn">افزودن قانون</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- جستجو، آمار و پشتیبان‌گیری JSON -->
+    <section class="or-panel" aria-label="جستجو و پشتیبان‌گیری">
+      <div class="or-toolbar">
+        <div class="or-search-wrap">
+          <input id="or-search" type="search" placeholder="جستجو در قانون‌های فعال، بایگانی و نظرها…" aria-label="جستجو در قانون‌ها">
+        </div>
+        <div class="or-stats">
+          <span>فعال: <strong id="or-stat-active">۰</strong></span>
+          <span>پیشنهاد تغییر: <strong id="or-stat-proposed">۰</strong></span>
+          <span>بایگانی: <strong id="or-stat-archived">۰</strong></span>
+        </div>
+        <div class="or-backup-row">
+          <button type="button" class="or-chip-btn is-accent" id="or-export-json">خروجی JSON</button>
+          <label class="or-chip-btn or-file-label" for="or-import-json">ورودی JSON</label>
+          <input id="or-import-json" type="file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </section>
+
+    <!-- بخش قانون‌های فعال و در انتظار تغییر -->
+    <section class="or-section" aria-labelledby="or-active-heading">
+      <div class="or-section-head">
+        <h2 id="or-active-heading">قانون‌های فعال ما</h2>
+        <span id="or-active-count">۰ قانون</span>
+      </div>
+      <div id="or-active-list" class="or-list"></div>
+    </section>
+
+    <!-- بخش بایگانی (قابل بازگشت، بدون حذف کامل) -->
+    <section class="or-section" aria-labelledby="or-archived-heading">
+      <div class="or-section-head">
+        <h2 id="or-archived-heading">بایگانی (قابل بازگشت)</h2>
+        <span id="or-archived-count">۰ قانون</span>
+      </div>
+      <div id="or-archived-list" class="or-list"></div>
+    </section>
+  </main>
+
+  <noscript><p style="text-align:center;padding:2rem;color:#fff">برای استفاده از قانون‌هامون، جاوااسکریپت باید فعال باشد.</p></noscript>
+</body>
+</html>
