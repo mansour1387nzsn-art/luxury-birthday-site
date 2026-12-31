@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0726">
+  <title>مود روزانه · مهدیه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..700&family=Vazirmatn:wght@200..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/daily-mood.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" defer></script>
+  <script src="/assets/supabase.js" defer></script>
+  <script src="/assets/stars.js" defer></script>
+  <script src="/assets/daily-mood.js" defer></script>
+  <script src="/assets/music.js" defer></script>
+</head>
+<body class="dm-page" data-page="daily-mood">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <main class="dm-wrap">
+    <header class="dm-nav">
+      <a class="pill" href="/#notebooks">→ بازگشت به خانه</a>
+      <nav aria-label="بخش‌های سایت">
+        <a href="/daily-mood" aria-current="page">مود روزانه</a>
+        <a href="/date-ideas">ایده‌های قرار</a>
+        <a href="/memories">دفتر خاطرات</a>
+        <a href="/daily-notes">حرف‌های روزانه</a>
+        <a href="/shared-wishes">آرزوهای مشترک</a>
+      </nav>
+    </header>
+
+    <div class="dm-heading">
+      <span class="dm-symbol" aria-hidden="true">😄</span>
+      <p class="dm-kicker">حساب مشترک ما</p>
+      <h1 class="grad-text">مود روزانه</h1>
+      <p>هر روز حال دلت رو ثبت کن، تقویم مشترک‌مون رو ببین و از حال هم باخبر بمونین.</p>
+      <div class="divider" aria-hidden="true"></div>
+    </div>
+
+    <!-- نوار وضعیت همگام‌سازی Supabase / localStorage -->
+    <div id="dm-sync-bar" class="dm-sync-bar">
+      <div class="dm-sync-info">
+        <span class="dm-sync-dot" aria-hidden="true"></span>
+        <span id="dm-sync-text">در حال بررسی اتصال…</span>
+      </div>
+      <div>
+        <button type="button" class="dm-chip-btn is-accent" id="dm-open-auth" hidden>ورود برای همگام‌سازی</button>
+        <button type="button" class="dm-chip-btn" id="dm-logout" hidden>خروج</button>
+      </div>
+    </div>
+
+    <div id="dm-status" role="status" aria-live="polite"></div>
+
+    <!-- اعلان یادآوری درون‌صفحه‌ای -->
+    <div id="dm-reminder-toast" class="dm-panel dm-reminder-toast" role="status" hidden>
+      <span>💗 وقت ثبت مود امروزته!</span>
+      <button type="button" class="dm-chip-btn" id="dm-reminder-dismiss">باشه</button>
+    </div>
+
+    <!-- فرم ورود اختیاری به Supabase -->
+    <section id="dm-auth-panel" class="dm-panel dm-auth" aria-labelledby="dm-auth-heading" hidden>
+      <h2 id="dm-auth-heading">ورود به حساب مشترک Supabase</h2>
+      <p class="dm-sub">برای دیدن تقویم مشترک بین گوشی و کامپیوتر وارد شو (بدون ورود هم در localStorage همین مرورگر ذخیره می‌شود).</p>
+      <form id="dm-auth-form">
+        <label for="dm-auth-email">ایمیل</label>
+        <input id="dm-auth-email" type="email" autocomplete="email" dir="ltr" required placeholder="you@example.com">
+        <label for="dm-auth-password">رمز عبور</label>
+        <input id="dm-auth-password" type="password" autocomplete="current-password" dir="ltr" required placeholder="••••••••">
+        <p id="dm-auth-error" class="dm-auth-error" role="alert" hidden></p>
+        <div class="dm-form-actions">
+          <button type="submit" class="btn" id="dm-auth-submit">ورود</button>
+          <button type="button" class="btn btn-ghost" id="dm-auth-close">بستن</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- انتخاب اولین بار: «من» یا «پارتنرم» -->
+    <section id="dm-who-prompt" class="dm-panel dm-who-prompt" aria-labelledby="dm-who-title" hidden>
+      <h2 id="dm-who-title">تو کدوم یک از ما هستی؟</h2>
+      <p class="dm-sub">هر وقت خواستی می‌تونی از نوار بالا عوضش کنی.</p>
+      <div class="dm-actor-pills">
+        <button type="button" class="dm-actor-btn" data-actor="me" aria-pressed="false">من</button>
+        <button type="button" class="dm-actor-btn" data-actor="partner" aria-pressed="false">پارتنرم</button>
+      </div>
+    </section>
+
+    <!-- نوار تغییر سریع هویت -->
+    <section id="dm-actor-bar" class="dm-panel dm-actor-card" aria-label="انتخاب ثبت‌کننده" hidden>
+      <div>
+        <strong>ثبت‌کننده فعلی</strong>
+        <p class="dm-sub">می‌تونی هر موقع بین «من» و «پارتنرم» جابه‌جا بشی.</p>
+      </div>
+      <div class="dm-actor-pills">
+        <button type="button" class="dm-actor-btn" data-actor="me" aria-pressed="false">من</button>
+        <button type="button" class="dm-actor-btn" data-actor="partner" aria-pressed="false">پارتنرم</button>
+      </div>
+    </section>
+
+    <!-- ۱ و ۲: ثبت / ویرایش مود امروز و یادداشت کوتاه -->
+    <section class="dm-panel" aria-labelledby="dm-form-heading">
+      <div class="dm-today-head">
+        <div>
+          <h2 id="dm-form-heading">مود امروزت چطوره؟</h2>
+          <p id="dm-form-date-label" class="dm-sub"></p>
+        </div>
+        <span id="dm-editing-badge" class="dm-editing-badge" hidden>ثبت‌شده — قابل ویرایش</span>
+      </div>
+      <form id="dm-mood-form">
+        <div id="dm-mood-grid" class="dm-mood-grid" role="group" aria-label="انتخاب حالت مود"></div>
+        <div class="dm-note-head">
+          <label for="dm-note">چی باعث این حال شد؟ (اختیاری)</label>
+          <span id="dm-char-count" class="dm-char-count">۰ / ۲۰۰</span>
+        </div>
+        <textarea id="dm-note" maxlength="200" placeholder="مثلاً: یه قدم‌زدن آروم و یه لیوان چای گرم…"></textarea>
+        <div class="dm-form-actions">
+          <button type="submit" class="btn" id="dm-save-btn">ثبت مود امروز</button>
+          <button type="button" class="dm-chip-btn is-danger" id="dm-delete-current" hidden>حذف این ثبت</button>
+          <button type="button" class="dm-chip-btn" id="dm-reset-today" hidden>برگشت به امروز</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ۳ و ۴: تقویم ماهانه مشترک + لیست روزانه زیر تقویم -->
+    <section class="dm-panel" aria-labelledby="dm-cal-title">
+      <div class="dm-cal-head">
+        <h2 id="dm-cal-title">تقویم ماهانه مشترک</h2>
+        <div class="dm-cal-nav">
+          <button type="button" class="dm-chip-btn" id="dm-prev-month" aria-label="ماه قبل">→ ماه قبل</button>
+          <button type="button" class="dm-chip-btn" id="dm-goto-today">امروز</button>
+          <button type="button" class="dm-chip-btn" id="dm-next-month" aria-label="ماه بعد">ماه بعد ←</button>
+        </div>
+      </div>
+      <div class="dm-cal-legend" aria-hidden="true">
+        <span class="dm-legend-item"><i class="dm-legend-dot me"></i> سمت راست: من</span>
+        <span class="dm-legend-item"><i class="dm-legend-dot partner"></i> سمت چپ: پارتنرم</span>
+      </div>
+      <div class="dm-weekdays" aria-hidden="true">
+        <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
+      </div>
+      <div id="dm-cal-days" class="dm-days" aria-label="روزهای ماه"></div>
+
+      <div class="dm-daily-list" aria-live="polite">
+        <h3 id="dm-day-list-title">ثبت‌های امروز</h3>
+        <div id="dm-day-entries" class="dm-entries"></div>
+      </div>
+    </section>
+
+    <!-- ۵: خلاصه ماه جاری با عدد و نمودار ساده -->
+    <section class="dm-panel" aria-labelledby="dm-summary-title">
+      <h2 id="dm-summary-title">خلاصه‌ی ماه</h2>
+      <p class="dm-sub">تعداد هر حالت در ماه انتخاب‌شده برای هر دو نفر.</p>
+      <div id="dm-summary-grid" class="dm-summary-grid"></div>
+    </section>
+
+    <!-- ۶ و ۷: یادآوری اختیاری، پشتیبان‌گیری JSON و پاک کردن همه‌ی داده‌ها -->
+    <section class="dm-panel" aria-labelledby="dm-tools-heading">
+      <h2 id="dm-tools-heading">یادآوری و پشتیبان‌گیری</h2>
+      <div class="dm-tools-grid">
+        <div class="dm-tool-box">
+          <h3>یادآوری روزانه (اختیاری)</h3>
+          <label class="dm-switch-row" for="dm-reminder-enabled">
+            <input id="dm-reminder-enabled" type="checkbox">
+            <span>روشن کردن یادآوری ثبت مود</span>
+          </label>
+          <label for="dm-reminder-time" class="dm-sub">ساعت یادآوری</label>
+          <input id="dm-reminder-time" type="time" value="21:00" disabled>
+          <p id="dm-reminder-note" class="dm-sub">یادآوری خاموش است.</p>
+        </div>
+
+        <div class="dm-tool-box">
+          <h3>پشتیبان‌گیری JSON و حذف داده‌ها</h3>
+          <p class="dm-sub">از ثبت‌ها خروجی JSON بگیر یا فایل پشتیبان قبلی را برگردان.</p>
+          <div class="dm-tool-actions">
+            <button type="button" class="dm-chip-btn is-accent" id="dm-export-json">خروجی JSON</button>
+            <label class="dm-chip-btn dm-file-label" for="dm-import-json">ورودی JSON</label>
+            <input id="dm-import-json" type="file" accept="application/json,.json" hidden>
+          </div>
+          <div class="dm-tool-actions">
+            <button type="button" class="dm-chip-btn is-danger" id="dm-clear-all">پاک کردن همه‌ی داده‌ها</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- مودال تأیید دومرحله‌ای پاک کردن همه داده‌ها -->
+  <div id="dm-clear-backdrop" class="dm-modal-backdrop" hidden>
+    <section class="dm-panel dm-modal" role="dialog" aria-modal="true" aria-labelledby="dm-clear-heading">
+      <h2 id="dm-clear-heading">پاک کردن همه‌ی داده‌ها</h2>
+      <p id="dm-clear-text"></p>
+      <div class="dm-form-actions">
+        <button type="button" class="dm-chip-btn is-danger" id="dm-clear-confirm">بله، مرحله بعد</button>
+        <button type="button" class="dm-chip-btn" id="dm-clear-cancel">انصراف</button>
+      </div>
+    </section>
+  </div>
+
+  <noscript><p style="text-align:center;padding:2rem;color:#fff">برای استفاده از مود روزانه، جاوااسکریپت باید فعال باشد.</p></noscript>
+</body>
+</html>
