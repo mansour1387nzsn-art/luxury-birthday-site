@@ -99,15 +99,23 @@ function buildReminderMessage(
 ): string | null {
   if (ev.type === "monthly") {
     if (kind !== "on_day") return null; // رویدادهای ماهانه فقط در روز خودش
-    if (targetJ.jd !== ev.persian_day) return null;
+    // تطبیق با طول واقعی ماه شمسی (مثلاً روز ۳۱ در ماه‌های ۳۰/۲۹ روزه)
+    const effectiveDay = Math.min(ev.persian_day, jalaali.jalaaliMonthLength(targetJ.jy, targetJ.jm));
+    if (targetJ.jd !== effectiveDay) return null;
+    const startY = ev.start_year ?? targetJ.jy;
+    const startM = ev.start_month ?? targetJ.jm;
+    const months = (targetJ.jy - startY) * 12 + (targetJ.jm - startM);
     if (ev.title.includes("پشتیبان")) {
+      if (months < 0) return null;
       return "وقت پشتیبان‌گیری ماهانه از داده‌های سایت رسیده. می‌تونی از بخش پشتیبان‌گیری یک فایل JSON ذخیره کنی.";
     }
-    const startY = ev.start_year ?? 1405;
-    const startM = ev.start_month ?? 8;
-    const months = (targetJ.jy - startY) * 12 + (targetJ.jm - startM);
-    if (months < 1) return null;
-    return `امروز ماه‌گردتونه. ${faDigits(months)} ماه از ${faDate(startY, startM, ev.persian_day)} گذشته.`;
+    if (/ماه‌?\s*گرد/.test(ev.title)) {
+      if (months < 1) return null;
+      return `امروز ماه‌گردتونه. ${faDigits(months)} ماه از ${faDate(startY, startM, ev.persian_day)} گذشته.`;
+    }
+    // رویداد ماهانه‌ی دستی ثبت‌شده توسط ماهی یا کوروش
+    if (months < 0) return null;
+    return `امروز روز «${ev.title}» است.`;
   }
 
   if (ev.persian_month !== targetJ.jm || ev.persian_day !== targetJ.jd) return null;

@@ -2,8 +2,8 @@
  * یادآوری‌ها (Reminders) — صفحه کلاینت بدون هیچ کلید یا ایمیل محرمانه
  * - خواندن رویدادها از public.events و آخرین ارسال از public.reminder_log
  * - محاسبه دقیق تاریخ بعدی میلادی با تبدیل تقویم جلالی <-> میلادی و کبیسه
- * - افزودن رویداد دستی («یک بار» / «هر سال») و دکمه «ارسال تست به ایمیل مشترک»
- * - اعلان مرورگر اختیاری (پیش‌فرض خاموش)
+ * - افزودن رویداد دستی («هر سال» / «هر ماه» / «یک بار») و دکمه «ارسال تست به ایمیل مشترک»
+ * - اعلان مرورگر اختیاری (پیش‌فرض خاموش) در روز رویدادهای ماه‌گرد، ماهانه، سالگرد، تولد و دستی
  * ============================================================================ */
 (() => {
   'use strict';
@@ -11,21 +11,26 @@
 
   const WORKSPACE_ID = window.SUPABASE_WORKSPACE_ID || 'e1888a78-3bce-4dd3-873a-a7cd1d88cf08';
   const PUSH_PREF_KEY = 'mahdieh-reminders-push-v1';
+  const NOTIFIED_LOG_KEY = 'mahdieh-reminders-notified-v1';
   const MONTHS_FA = [
     'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
     'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
   ];
-  const TYPE_LABEL = {
-    monthly: 'ماه‌گرد',
-    anniversary: 'سالگرد',
-    birthday: 'تولد',
-    manual: 'دستی'
+  const isMonthiversary = ev => ev.type === 'monthly' && /ماه‌?\s*گرد/.test(ev.title || '');
+  const isBackupEvent = ev => ev.type === 'monthly' && (ev.title || '').includes('پشتیبان');
+  const isBuiltInEvent = ev =>
+    ev.type === 'anniversary' || ev.type === 'birthday' || isMonthiversary(ev) || isBackupEvent(ev);
+  const badgeForEvent = ev => {
+    if (isMonthiversary(ev)) return '🌙 ماه‌گرد';
+    if (isBackupEvent(ev)) return '🛡️ ماهانه';
+    if (ev.type === 'monthly') return '🔁 هر ماه';
+    if (ev.type === 'anniversary') return '💍 سالگرد';
+    if (ev.type === 'birthday') return '🎂 تولد';
+    return '📌 دستی';
   };
-  const TYPE_ICON = {
-    monthly: '🌙',
-    anniversary: '💍',
-    birthday: '🎂',
-    manual: '📌'
+  const repeatLabelForEvent = ev => {
+    if (ev.type === 'monthly') return 'هر ماه';
+    return ev.is_recurring ? 'هر سال' : 'یک بار';
   };
 
   // ---------- تبدیل دقیق تقویم میلادی <-> جلالی ----------
@@ -120,11 +125,15 @@
     if (ev.type === 'monthly') {
       let jy = todayJ.jy;
       let jm = todayJ.jm;
-      const startKey = (ev.start_year || 1405) * 100 + (ev.start_month || 8);
+      const hasStart = Boolean(ev.start_year && ev.start_month);
+      const startKey = hasStart ? ev.start_year * 100 + ev.start_month : 0;
+      const monthiversary = isMonthiversary(ev);
       for (let i = 0; i < 24; i++) {
         const day = Math.min(ev.persian_day, jalaliMonthLength(jy, jm));
         const jdn = j2d(jy, jm, day);
-        if (jdn >= todayJdn && jy * 100 + jm >= startKey) {
+        const curKey = jy * 100 + jm;
+        const startOk = !hasStart || (monthiversary ? curKey > startKey : curKey >= startKey);
+        if (jdn >= todayJdn && startOk) {
           const g = d2g(jdn);
           return new Date(g.gy, g.gm - 1, g.gd, 12, 0, 0);
         }
@@ -188,9 +197,13 @@
   const addCancelBtn = $('rm-add-cancel');
   const newTitle = $('rm-new-title');
   const newYear = $('rm-new-year');
+  const newYearLabel = $('rm-new-year-label');
+  const newMonthField = $('rm-new-month-field');
   const newMonth = $('rm-new-month');
   const newDay = $('rm-new-day');
+  const newDayLabel = $('rm-new-day-label');
   const newRepeat = $('rm-new-repeat');
+  const repeatHint = $('rm-repeat-hint');
   const sendTestBtn = $('rm-send-test');
   const pushToggle = $('rm-push-toggle');
   const countEl = $('rm-count');
@@ -218,6 +231,91 @@
     authError.hidden = !msg;
   }
 
+  function syncRepeatFields() {
+    const mode = newRepeat.value;
+    if (mode === 'monthly') {
+      newMonthField.hidden = true;
+      newMonth.required = false;
+      newYearLabel.textContent = 'سال شروع (اختیاری)';
+      newYear.required = false;
+      newDayLabel.textContent = 'روز ماه (۱ تا ۳۱)';
+      repeatHint.hidden = false;
+    } else if (mode === 'once') {
+      newMonthField.hidden = false;
+      newMonth.required = true;
+      newYearLabel.textContent = 'سال شمسی (الزامی)';
+      newYear.required = true;
+      newDayLabel.textContent = 'روز شمسی';
+      repeatHint.hidden = true;
+    } else {
+      newMonthField.hidden = false;
+      newMonth.required = true;
+      newYearLabel.textContent = 'سال شروع (اختیاری)';
+      newYear.required = false;
+      newDayLabel.textContent = 'روز شمسی';
+      repeatHint.hidden = true;
+    }
+  }
+
+  /** پیام کوتاه اعلان مرورگر در صورت مطابقت رویداد با امروز */
+  function todayMessageForEvent(ev, todayJ) {
+    if (ev.type === 'monthly') {
+      const effectiveDay = Math.min(ev.persian_day, jalaliMonthLength(todayJ.jy, todayJ.jm));
+      if (todayJ.jd !== effectiveDay) return null;
+      const startY = ev.start_year ?? todayJ.jy;
+      const startM = ev.start_month ?? todayJ.jm;
+      const months = (todayJ.jy - startY) * 12 + (todayJ.jm - startM);
+      if (isBackupEvent(ev)) {
+        return months >= 0 ? 'وقت پشتیبان‌گیری ماهانه از داده‌های سایت رسیده.' : null;
+      }
+      if (isMonthiversary(ev)) {
+        if (months < 1) return null;
+        return `امروز ماه‌گردتونه. ${faDigits(months)} ماه از ${faDigits(startY)}/${faDigits(pad2(startM))}/${faDigits(pad2(ev.persian_day))} گذشته.`;
+      }
+      return months >= 0 ? `امروز روز «${ev.title}» است.` : null;
+    }
+    if (ev.persian_month !== todayJ.jm || ev.persian_day !== todayJ.jd) return null;
+    if (!ev.is_recurring && ev.start_year && ev.start_year !== todayJ.jy) return null;
+    if (ev.type === 'anniversary') {
+      const years = ev.start_year ? todayJ.jy - ev.start_year : 0;
+      if (ev.start_year && years < 1) return null;
+      return `سالگردتون مبارک! ${years === 1 ? 'یه سال' : `${faDigits(years)} سال`} گذشت.`;
+    }
+    if (ev.type === 'birthday') {
+      return `امروز ${ev.title} است. تولدش مبارک!`;
+    }
+    return `امروز روز «${ev.title}» است.`;
+  }
+
+  function maybeNotifyToday() {
+    let enabled = false;
+    try { enabled = localStorage.getItem(PUSH_PREF_KEY) === 'on'; } catch {}
+    if (!enabled || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+    const todayJ = d2j(g2d(now.getFullYear(), now.getMonth() + 1, now.getDate()));
+    let state = { date: todayKey, ids: [] };
+    try {
+      const saved = JSON.parse(localStorage.getItem(NOTIFIED_LOG_KEY) || 'null');
+      if (saved && saved.date === todayKey && Array.isArray(saved.ids)) state = saved;
+    } catch {}
+    const seen = new Set(state.ids);
+    let changed = false;
+    events.forEach(ev => {
+      if (seen.has(ev.id)) return;
+      const body = todayMessageForEvent(ev, todayJ);
+      if (!body) return;
+      try {
+        new Notification(ev.title, { body, dir: 'rtl', lang: 'fa' });
+        seen.add(ev.id);
+        changed = true;
+      } catch {}
+    });
+    if (changed) {
+      try { localStorage.setItem(NOTIFIED_LOG_KEY, JSON.stringify({ date: todayKey, ids: [...seen] })); } catch {}
+    }
+  }
+
   async function pullData() {
     const [evRes, logRes] = await Promise.all([
       client.from('events').select('id,title,type,persian_month,persian_day,start_year,start_month,birth_year,is_recurring,created_at').eq('workspace_id', WORKSPACE_ID).order('type', { ascending: true }),
@@ -232,6 +330,7 @@
       });
     }
     render();
+    maybeNotifyToday();
   }
 
   function render() {
@@ -250,8 +349,8 @@
       const card = el('article', 'rm-card');
       const top = el('div', 'rm-card-top');
       top.append(
-        el('span', 'rm-badge', `${TYPE_ICON[ev.type] || '📌'} ${TYPE_LABEL[ev.type] || ev.type}`),
-        el('span', 'rm-sub', ev.is_recurring ? 'تکرارشونده' : 'یک بار')
+        el('span', 'rm-badge', badgeForEvent(ev)),
+        el('span', 'rm-sub', repeatLabelForEvent(ev))
       );
       card.append(top, el('h3', 'rm-card-title', ev.title));
 
@@ -274,7 +373,7 @@
       meta.append(sLine);
       card.append(meta);
 
-      if (ev.type === 'manual') {
+      if (!isBuiltInEvent(ev)) {
         const del = el('button', 'rm-chip-btn is-danger', 'حذف رویداد');
         del.type = 'button';
         del.addEventListener('click', () => deleteEvent(ev));
@@ -303,37 +402,47 @@
     e.preventDefault();
     if (!memberReady || busy) return;
     const title = newTitle.value.trim();
-    const isRecurring = newRepeat.value === 'yearly';
+    const repeat = newRepeat.value; // 'yearly' | 'monthly' | 'once'
+    const isMonthly = repeat === 'monthly';
+    const isRecurring = repeat === 'yearly' || isMonthly;
     const yearRaw = newYear.value ? Number(newYear.value) : null;
-    const month = Number(newMonth.value);
+    const month = isMonthly ? null : Number(newMonth.value);
     const day = Number(newDay.value);
-    if (!title || !month || day < 1 || day > 31) {
+    if (!title || day < 1 || day > 31 || (!isMonthly && !month)) {
       announce('لطفاً عنوان و تاریخ شمسی معتبر وارد کن.', true);
       return;
     }
-    if (!isRecurring && !yearRaw) {
+    if (repeat === 'once' && !yearRaw) {
       announce('برای رویداد «یک بار»، سال شمسی الزامی است.', true);
       newYear.focus();
       return;
     }
     busy = true;
     try {
+      const now = new Date();
+      const todayJ = d2j(g2d(now.getFullYear(), now.getMonth() + 1, now.getDate()));
+      const startYear = isMonthly ? (yearRaw || todayJ.jy) : yearRaw;
+      const startMonth = isMonthly
+        ? (yearRaw && yearRaw > todayJ.jy ? 1 : todayJ.jm)
+        : null;
       const { error } = await client.from('events').insert({
         workspace_id: WORKSPACE_ID,
         author_id: session.user.id,
         title,
-        type: 'manual',
+        type: isMonthly ? 'monthly' : 'manual',
         persian_month: month,
         persian_day: day,
-        start_year: yearRaw,
+        start_year: startYear,
+        start_month: startMonth,
         is_recurring: isRecurring
       });
       if (error) throw error;
       addForm.reset();
+      syncRepeatFields();
       addPanel.hidden = true;
       toggleAddBtn.setAttribute('aria-expanded', 'false');
       await pullData();
-      announce('رویداد دستی ذخیره شد.');
+      announce(isMonthly ? 'رویداد ماهانه ذخیره شد.' : 'رویداد دستی ذخیره شد.');
     } catch {
       announce('ذخیره رویداد الان ممکن نشد.', true);
     } finally {
@@ -392,7 +501,8 @@
       const perm = await Notification.requestPermission();
       if (perm === 'granted') {
         try { localStorage.setItem(PUSH_PREF_KEY, 'on'); } catch {}
-        announce('اعلان مرورگر فعال شد (ارسال اصلی همچنان از طریق ایمیل است).');
+        announce('اعلان مرورگر فعال شد (در روز ماه‌گرد، سالگرد، تولد و رویدادهای ماهانه/دستی نمایش داده می‌شود).');
+        maybeNotifyToday();
       } else {
         pushToggle.checked = false;
         announce('اجازه‌ی اعلان مرورگر داده نشد.', true);
@@ -452,6 +562,8 @@
     addPanel.hidden = true;
     toggleAddBtn.setAttribute('aria-expanded', 'false');
   });
+  newRepeat.addEventListener('change', syncRepeatFields);
+  syncRepeatFields();
   addForm.addEventListener('submit', addManualEvent);
   sendTestBtn.addEventListener('click', sendTestEmail);
 
