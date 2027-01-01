@@ -58,10 +58,37 @@
         <span class="bk-sync-dot" aria-hidden="true"></span>
         <span id="bk-sync-text">در حال بررسی وضعیت ذخیره‌سازی…</span>
       </div>
-      <span id="bk-last-backup" class="bk-sub"></span>
+      <div class="bk-sync-actions">
+        <span id="bk-last-backup" class="bk-sub"></span>
+        <button type="button" class="bk-chip-btn is-accent" id="bk-open-auth" hidden>ورود با ایمیل مشترک</button>
+        <button type="button" class="bk-chip-btn" id="bk-logout" hidden>خروج</button>
+      </div>
     </div>
 
     <div id="bk-status" role="status" aria-live="polite"></div>
+
+    <!-- ورود با ایمیل مشترک برای شامل شدن همه جداول Supabase در پشتیبان و بازگردانی -->
+    <section id="bk-auth-panel" class="bk-panel bk-auth" aria-labelledby="bk-auth-heading" hidden>
+      <h2 id="bk-auth-heading">ورود با ایمیل مشترک</h2>
+      <p class="bk-sub">برای اینکه همه‌ی جدول‌های Supabase (مثل یادآوری‌ها، خاطرات و اطلاعات عکس‌ها) در فایل پشتیبان قرار بگیرند یا بازگردانی شوند، با ایمیل مشترک و رمز عبور وارد شو.</p>
+      <form id="bk-auth-form">
+        <label for="bk-auth-email">ایمیل مشترک</label>
+        <input id="bk-auth-email" type="email" autocomplete="email" dir="ltr" required placeholder="shared@example.com">
+        <label for="bk-auth-password">رمز عبور</label>
+        <input id="bk-auth-password" type="password" autocomplete="current-password" dir="ltr" required placeholder="••••••••">
+        <p id="bk-auth-error" class="bk-auth-error" role="alert" hidden></p>
+        <div class="bk-actions">
+          <button type="submit" class="btn" id="bk-auth-submit">ورود</button>
+          <button type="button" class="bk-chip-btn" id="bk-auth-close">بستن</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- هشدار در صورت دانلود پشتیبان بدون اتصال به حساب مشترک -->
+    <div id="bk-local-only-banner" class="bk-panel bk-reminder-banner" role="status" hidden>
+      <span>الان وارد حساب مشترک نشدی؛ پشتیبان‌گیری بدون ورود فقط داده‌های مرورگر را ذخیره می‌کند و <strong>یادآوری‌ها و جداول Supabase</strong> در فایل نمی‌آیند.</span>
+      <button type="button" class="bk-chip-btn is-accent" id="bk-banner-login">ورود برای پشتیبان کامل</button>
+    </div>
 
     <!-- ۱) حجم ذخیره‌سازی مرورگر و هشدار نزدیک شدن به سقف ۵ مگابایت -->
     <section class="bk-panel" aria-labelledby="bk-quota-heading">
@@ -79,7 +106,7 @@
     <!-- ۲) دریافت خروجی کامل -->
     <section class="bk-panel" aria-labelledby="bk-export-heading">
       <h2 id="bk-export-heading">ساخت و دانلود فایل پشتیبان</h2>
-      <p class="bk-sub">خروجی به شکل <code>backup-YYYY-MM-DD.json</code> شامل فیلد <code>version</code>، تاریخ ساخت، همه‌ی کلیدهای محلی (از جمله تنظیمات یادآوری، تم، جستجوهای اخیر و تاریخچه‌ها) و جداول Supabase (بدون توکن‌های ورود) دانلود می‌شود.</p>
+      <p class="bk-sub">خروجی به شکل <code>backup-YYYY-MM-DD.json</code> شامل فیلد <code>version</code>، تاریخ ساخت، کلیدهای محلی سایت (تم، تنظیمات و تاریخچه‌ها) و <strong>۱۹ جدول Supabase</strong> (از جمله یادآوری‌ها با <code>interval_days</code>، خاطرات، عکس‌ها و ویدیوها) است. توکن‌های ورود، کش روزانه اعلان‌ها و اشتراک‌های وابسته به دستگاه (<code>push_subscriptions</code>) عمداً داخل فایل قرار نمی‌گیرند.</p>
       <div class="bk-actions">
         <button type="button" class="btn" id="bk-export-btn">⬇ دانلود پشتیبان کامل (JSON)</button>
         <button type="button" class="bk-chip-btn is-danger" id="bk-clear-local-btn">حذف کامل داده‌های محلی</button>
@@ -100,6 +127,7 @@
       <!-- پیش‌نمایش فایل انتخاب‌شده -->
       <div id="bk-preview" class="bk-preview" hidden>
         <p id="bk-preview-summary" class="bk-summary"></p>
+        <p id="bk-preview-warn" class="bk-warn" hidden></p>
         <div class="bk-table-wrap">
           <table class="bk-table">
             <thead>
@@ -117,7 +145,7 @@
           <button type="button" class="bk-chip-btn is-danger" id="bk-replace-btn">جایگزین کردن کل داده‌ها</button>
           <button type="button" class="bk-chip-btn" id="bk-cancel-preview">انصراف</button>
         </div>
-        <p class="bk-sub">نکته: قبل از هر «جایگزین کردن»، به‌صورت خودکار یک پشتیبان جدید از وضعیت فعلی دانلود می‌شود. هنگام «ادغام»، موارد تکراری بر اساس <code>id</code> حذف می‌شوند.</p>
+        <p class="bk-sub">نکته: قبل از هر «جایگزین کردن»، به‌صورت خودکار یک پشتیبان جدید از وضعیت فعلی دانلود می‌شود. پس از بازگردانی روی یک مرورگر جدید، برای دریافت اعلان‌های کروم کافی است یک بار در بخش «یادآوری‌ها» سوییچ اعلان را روشن کنی.</p>
       </div>
     </section>
 
