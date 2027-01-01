@@ -35,18 +35,29 @@
     'mahdieh-backup-last-v1': 'تاریخ آخرین پشتیبان‌گیری'
   };
 
+  // کلیدهای موقت و وابسته به هر دستگاه که نباید بین مرورگرها پشتیبان‌گیری/بازگردانی شوند
+  const EXCLUDED_LOCAL_KEYS = new Set([
+    'mahdieh-reminders-email-v1',
+    'mahdieh-reminders-notified-v1'
+  ]);
+
+  // ترتیب جدول‌ها مهم است: جدول والد (memories) قبل از جدول فرزند (photos) قرار می‌گیرد
+  // تا در بازگردانی، حذف به صورت معکوس (فرزند ← والد) و درج به صورت رو به جلو (والد ← فرزند) انجام شود.
+  // جدول push_subscriptions عمداً در بکاپ نیست چون endpoint هر مرورگر فقط متعلق به همان دستگاه است.
   const SUPABASE_TABLES = [
     { name: 'memories', label: 'دفتر خاطرات', writable: true },
+    { name: 'photos', label: 'اطلاعات عکس‌های خاطرات', writable: true },
+    { name: 'videos', label: 'اطلاعات ویدیوها', writable: true },
     { name: 'free_notes', label: 'حرف‌های روزانه', writable: true },
     { name: 'wishes', label: 'آرزوهای مشترک', writable: true },
     { name: 'date_ideas', label: 'ایده‌های قرار دیت', writable: true },
-    { name: 'daily_moods', label: 'مود روزانه', writable: true },
+    { name: 'daily_moods', label: 'مود روزانه', writable: true, onConflict: 'workspace_id,entry_date,person' },
     { name: 'our_rules', label: 'قانون‌هامون', writable: true },
     { name: 'media_items', label: 'فیلم و کتاب ما', writable: true },
     { name: 'playlist_tracks', label: 'پلی‌لیست ما', writable: true },
     { name: 'events', label: 'رویدادهای یادآوری', writable: true },
     { name: 'reminder_log', label: 'تاریخچه ارسال یادآوری', writable: false },
-    { name: 'relationship_settings', label: 'تاریخ شروع رابطه', writable: true },
+    { name: 'relationship_settings', label: 'تاریخ شروع رابطه', writable: true, onConflict: 'workspace_id' },
     { name: 'calendar_events', label: 'تقویم', writable: true },
     { name: 'timeline', label: 'تایم‌لاین خاطرات', writable: true },
     { name: 'future_messages', label: 'نامه‌های زمان‌بندی‌شده', writable: true },
@@ -64,6 +75,7 @@
     return `backup-${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}.json`;
   };
   const isSiteKey = k => typeof k === 'string' && k.startsWith('mahdieh-') && !k.startsWith('sb-');
+  const isBackupLocalKey = k => isSiteKey(k) && !EXCLUDED_LOCAL_KEYS.has(k);
 
   function formatBytes(bytes) {
     if (bytes < 1024) return `${faNum(bytes)} بایت`;
@@ -118,7 +130,7 @@
     let totalItems = 0;
 
     for (const [k, val] of Object.entries(validated.localStorage)) {
-      if (!isSiteKey(k)) continue;
+      if (!isBackupLocalKey(k)) continue;
       const count = Array.isArray(val) ? val.length : (val !== null && val !== undefined && val !== '' ? 1 : 0);
       totalItems += count;
       rows.push({ label: KNOWN_LOCAL_LABELS[k] || k, source: 'مرورگر', count });
@@ -176,6 +188,18 @@
   const syncBar = $('bk-sync-bar');
   const syncText = $('bk-sync-text');
   const lastBackupEl = $('bk-last-backup');
+  const openAuthBtn = $('bk-open-auth');
+  const logoutBtn = $('bk-logout');
+  const authPanel = $('bk-auth-panel');
+  const authForm = $('bk-auth-form');
+  const authEmail = $('bk-auth-email');
+  const authPassword = $('bk-auth-password');
+  const authError = $('bk-auth-error');
+  const authSubmit = $('bk-auth-submit');
+  const authClose = $('bk-auth-close');
+  const localOnlyBanner = $('bk-local-only-banner');
+  const bannerLoginBtn = $('bk-banner-login');
+
   const monthlyBanner = $('bk-monthly-banner');
   const monthlyText = $('bk-monthly-text');
   const bannerExportBtn = $('bk-banner-export');
@@ -191,6 +215,7 @@
   const fileNameEl = $('bk-file-name');
   const previewEl = $('bk-preview');
   const previewSummary = $('bk-preview-summary');
+  const previewWarn = $('bk-preview-warn');
   const previewBody = $('bk-preview-body');
   const mergeBtn = $('bk-merge-btn');
   const replaceBtn = $('bk-replace-btn');
@@ -216,14 +241,31 @@
     statusEl.textContent = msg;
     statusEl.dataset.error = String(isError);
   }
+  function setAuthError(msg = '') {
+    authError.textContent = msg;
+    authError.hidden = !msg;
+  }
+  function updatePreviewWarning() {
+    if (!pendingBackup) {
+      previewWarn.hidden = true;
+      return;
+    }
+    const hasSupabaseData = SUPABASE_TABLES.some(t => t.writable && Array.isArray(pendingBackup.supabase[t.name]) && pendingBackup.supabase[t.name].length > 0);
+    if (hasSupabaseData && !memberReady) {
+      previewWarn.hidden = false;
+      previewWarn.textContent = 'هشدار: این فایل شامل داده‌های Supabase (مثل یادآوری‌ها و خاطرات) است، اما الان وارد حساب مشترک نشدی؛ اگر الان بازگردانی کنی فقط داده‌های مرورگر برمی‌گردند.';
+    } else {
+      previewWarn.hidden = true;
+    }
+  }
 
-  // ---------- خواندن همه‌ی داده‌های محلی (بدون توکن‌های احراز هویت) ----------
+  // ---------- خواندن همه‌ی داده‌های محلی (بدون توکن‌های احراز هویت و کلیدهای موقت دستگاه) ----------
   function collectLocalSnapshot() {
     const data = {};
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!isSiteKey(k)) continue;
+        if (!isBackupLocalKey(k)) continue;
         const raw = localStorage.getItem(k);
         try { data[k] = JSON.parse(raw); } catch { data[k] = raw; }
       }
@@ -278,15 +320,26 @@
   }
 
   async function collectSupabaseSnapshot() {
-    if (!memberReady || !client) return {};
-    const out = {};
+    if (!memberReady || !client) return { data: {}, failed: [], tablesOk: 0, rowCount: 0 };
+    const data = {};
+    const failed = [];
+    let tablesOk = 0;
+    let rowCount = 0;
     await Promise.all(SUPABASE_TABLES.map(async t => {
       try {
-        const { data, error } = await client.from(t.name).select('*').eq('workspace_id', WORKSPACE_ID);
-        if (!error && Array.isArray(data)) out[t.name] = data;
-      } catch {}
+        const { data: rows, error } = await client.from(t.name).select('*').eq('workspace_id', WORKSPACE_ID);
+        if (error || !Array.isArray(rows)) {
+          failed.push(t.label);
+          return;
+        }
+        data[t.name] = rows;
+        tablesOk++;
+        rowCount += rows.length;
+      } catch {
+        failed.push(t.label);
+      }
     }));
-    return out;
+    return { data, failed, tablesOk, rowCount };
   }
 
   function triggerDownload(payload) {
@@ -303,21 +356,27 @@
 
   async function downloadFullBackup(updateTimestamp = true) {
     const localSnapshot = collectLocalSnapshot();
-    const supabaseSnapshot = await collectSupabaseSnapshot();
+    const sbResult = await collectSupabaseSnapshot();
     const payload = {
       version: BACKUP_VERSION,
       app: 'luxury-birthday-site',
       createdAt: new Date().toISOString(),
       localStorage: localSnapshot,
-      supabase: supabaseSnapshot
+      supabase: sbResult.data
     };
     triggerDownload(payload);
-    if (updateTimestamp) {
+    const isComplete = memberReady && sbResult.failed.length === 0;
+    if (updateTimestamp && isComplete) {
       try { localStorage.setItem(LAST_BACKUP_KEY, payload.createdAt); } catch {}
       updateMonthlyBanner();
       updateQuotaUI();
     }
-    return payload;
+    return {
+      payload,
+      localCount: Object.keys(localSnapshot).length,
+      sbResult,
+      isComplete
+    };
   }
 
   // ---------- بازگردانی و تأیید دومرحله‌ای ----------
@@ -343,17 +402,17 @@
       await downloadFullBackup(false);
     }
 
-    // ۱) بازگردانی کلیدهای localStorage
+    // ۱) بازگردانی کلیدهای localStorage (بدون دست زدن به توکن‌های نشست و کلیدهای موقت دستگاه)
     if (mode === 'replace') {
       const toRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (isSiteKey(k)) toRemove.push(k);
+        if (isBackupLocalKey(k)) toRemove.push(k);
       }
       toRemove.forEach(k => localStorage.removeItem(k));
     }
     for (const [k, incomingVal] of Object.entries(pendingBackup.localStorage)) {
-      if (!isSiteKey(k)) continue;
+      if (!isBackupLocalKey(k)) continue;
       if (mode === 'merge' && Array.isArray(incomingVal)) {
         let cur = [];
         try { const parsed = JSON.parse(localStorage.getItem(k) || '[]'); if (Array.isArray(parsed)) cur = parsed; } catch {}
@@ -363,21 +422,47 @@
       }
     }
 
-    // ۲) بازگردانی جداول Supabase (در صورت ورود عضو workspace_members)
+    // ۲) بازگردانی جداول Supabase با ترتیب امن کلید خارجی و بررسی دقیق خطاها
+    const failedTables = [];
+    const failedDeleteNames = new Set();
+    let restoredTables = 0;
+    const hasSupabaseBackup = SUPABASE_TABLES.some(
+      t => t.writable && Array.isArray(pendingBackup.supabase[t.name]) && pendingBackup.supabase[t.name].length > 0
+    );
+
     if (memberReady && client) {
-      for (const tbl of SUPABASE_TABLES) {
-        if (!tbl.writable) continue;
+      const writableToRestore = SUPABASE_TABLES.filter(
+        t => t.writable && Array.isArray(pendingBackup.supabase[t.name]) && pendingBackup.supabase[t.name].length > 0
+      );
+
+      if (mode === 'replace') {
+        // حذف معکوس (فرزند قبل از والد، مثلاً photos قبل از memories)
+        for (const tbl of [...writableToRestore].reverse()) {
+          const { error: delErr } = await client.from(tbl.name).delete().eq('workspace_id', WORKSPACE_ID);
+          if (delErr) {
+            failedDeleteNames.add(tbl.name);
+            failedTables.push(`${tbl.label} (حذف)`);
+          }
+        }
+      }
+
+      // درج/به‌روزرسانی رو به جلو (والد قبل از فرزند، مثلاً memories قبل از photos)
+      for (const tbl of writableToRestore) {
+        if (failedDeleteNames.has(tbl.name)) continue;
         const rows = pendingBackup.supabase[tbl.name];
-        if (!Array.isArray(rows) || !rows.length) continue;
+        const conflictTarget = mode === 'merge' && tbl.onConflict ? tbl.onConflict : 'id';
         const normalizedRows = rows.map(r => {
           const copy = { ...r, workspace_id: WORKSPACE_ID };
           if (session?.user?.id && 'author_id' in copy) copy.author_id = session.user.id;
+          if (conflictTarget !== 'id') delete copy.id;
           return copy;
         });
-        if (mode === 'replace') {
-          await client.from(tbl.name).delete().eq('workspace_id', WORKSPACE_ID);
+        const { error: upErr } = await client.from(tbl.name).upsert(normalizedRows, { onConflict: conflictTarget });
+        if (upErr) {
+          failedTables.push(tbl.label);
+        } else {
+          restoredTables++;
         }
-        await client.from(tbl.name).upsert(normalizedRows, { onConflict: 'id' });
       }
     }
 
@@ -386,20 +471,30 @@
     }
     pendingBackup = null;
     previewEl.hidden = true;
+    previewWarn.hidden = true;
     fileInput.value = '';
     fileNameEl.textContent = 'هیچ فایلی انتخاب نشده';
     updateQuotaUI();
     updateMonthlyBanner();
+
+    if (failedTables.length) {
+      announce(`بازگردانی با خطا در این بخش‌ها متوقف/ناقص شد: ${failedTables.join('، ')}. فایل پشتیبان خودکار قبلی را نگه دار.`, true);
+      return;
+    }
+    if (hasSupabaseBackup && !memberReady) {
+      announce('فقط داده‌های مرورگر بازگردانی شدند؛ برای بازگردانی جداول Supabase ابتدا با ایمیل مشترک وارد شو و دوباره فایل را انتخاب کن.', true);
+      return;
+    }
     announce(mode === 'replace'
-      ? 'بازگردانی کامل (جایگزینی) انجام شد و یک نسخه پشتیبان از وضعیت قبلی دانلود گردید.'
-      : 'ادغام داده‌ها با موفقیت انجام شد.');
+      ? `بازگردانی کامل (${faNum(restoredTables)} جدول Supabase + داده‌های مرورگر) انجام شد و یک نسخه پشتیبان از وضعیت قبلی دانلود گردید.`
+      : `ادغام داده‌ها (${faNum(restoredTables)} جدول Supabase + داده‌های مرورگر) با موفقیت انجام شد.`);
   }
 
   function clearAllLocalData() {
     const toRemove = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (isSiteKey(k)) toRemove.push(k);
+      if (isBackupLocalKey(k)) toRemove.push(k);
     }
     toRemove.forEach(k => localStorage.removeItem(k));
     updateQuotaUI();
@@ -414,8 +509,14 @@
   const handleExport = async () => {
     exportBtn.disabled = true;
     try {
-      await downloadFullBackup(true);
-      announce(`فایل پشتیبان ${todayFileName()} دانلود شد.`);
+      const res = await downloadFullBackup(true);
+      if (!memberReady) {
+        announce(`فایل ${todayFileName()} با ${faNum(res.localCount)} کلید محلی دانلود شد (چون وارد حساب مشترک نشدی، جداول Supabase داخل فایل نیستند).`, true);
+      } else if (res.sbResult.failed.length) {
+        announce(`فایل ${todayFileName()} دانلود شد اما خواندن این جداول خطا داد: ${res.sbResult.failed.join('، ')}. دوباره امتحان کن.`, true);
+      } else {
+        announce(`فایل پشتیبان کامل ${todayFileName()} دانلود شد (${faNum(res.sbResult.rowCount)} ردیف از ${faNum(res.sbResult.tablesOk)} جدول Supabase + ${faNum(res.localCount)} کلید مرورگر).`);
+      }
     } catch {
       announce('ساخت فایل پشتیبان الان ممکن نشد.', true);
     } finally {
@@ -424,6 +525,45 @@
   };
   exportBtn.addEventListener('click', handleExport);
   bannerExportBtn.addEventListener('click', handleExport);
+
+  const openLoginPanel = () => {
+    authPanel.hidden = false;
+    setAuthError();
+    authEmail.focus();
+  };
+  openAuthBtn.addEventListener('click', openLoginPanel);
+  bannerLoginBtn.addEventListener('click', openLoginPanel);
+  authClose.addEventListener('click', () => {
+    authPanel.hidden = true;
+    setAuthError();
+  });
+  authForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    setAuthError();
+    authSubmit.disabled = true;
+    try {
+      const { error } = await client.auth.signInWithPassword({
+        email: authEmail.value.trim(),
+        password: authPassword.value
+      });
+      if (error) throw error;
+      authForm.reset();
+      authPanel.hidden = true;
+      announce('با موفقیت وارد حساب مشترک شدی؛ الان پشتیبان شامل همه‌ی جداول Supabase است.');
+    } catch {
+      setAuthError('ایمیل مشترک یا رمز عبور اشتباه است.');
+    } finally {
+      authSubmit.disabled = false;
+    }
+  });
+  logoutBtn.addEventListener('click', async () => {
+    if (window.ReminderPush) {
+      await window.ReminderPush.unsubscribeAndDelete(client, true);
+      window.ReminderPush.clearSavedState();
+    }
+    if (client) await client.auth.signOut();
+    announce('از حساب خارج شدی؛ تا قبل از ورود مجدد فقط داده‌های محلی پشتیبان‌گیری می‌شوند.');
+  });
 
   fileInput.addEventListener('change', async e => {
     const file = e.target.files?.[0];
@@ -435,6 +575,7 @@
       if (!validated.ok) {
         pendingBackup = null;
         previewEl.hidden = true;
+        previewWarn.hidden = true;
         announce(validated.error, true);
         return;
       }
@@ -450,11 +591,13 @@
         tr.append(td1, td2, td3);
         previewBody.append(tr);
       });
+      updatePreviewWarning();
       previewEl.hidden = false;
       announce('فایل بررسی شد؛ قبل از بازگردانی جدول پیش‌نمایش را ببین.');
     } catch {
       pendingBackup = null;
       previewEl.hidden = true;
+      previewWarn.hidden = true;
       announce('فایل معیوب است یا فرمت JSON ندارد؛ هیچ تغییری در داده‌های فعلی اعمال نشد.', true);
     }
   });
@@ -462,7 +605,7 @@
   mergeBtn.addEventListener('click', () => {
     openConfirm(
       'تأیید ادغام داده‌ها',
-      'آیتم‌های جدید با داده‌های فعلی ادغام می‌شوند و موارد تکراری بر اساس id به‌روزرسانی می‌شوند.',
+      'آیتم‌های جدید با داده‌های فعلی ادغام می‌شوند و موارد تکراری به‌روزرسانی می‌شوند.',
       () => applyRestore('merge')
     );
   });
@@ -476,13 +619,14 @@
   clearLocalBtn.addEventListener('click', () => {
     openConfirm(
       'حذف کامل داده‌های محلی',
-      'تمام داده‌های محلی مرورگر (به‌جز داده‌های سرور Supabase) پاک می‌شوند.',
+      'تمام داده‌های محلی مرورگر (به‌جز داده‌های سرور Supabase و کلیدهای موقت ورود) پاک می‌شوند.',
       async () => clearAllLocalData()
     );
   });
   cancelPreviewBtn.addEventListener('click', () => {
     pendingBackup = null;
     previewEl.hidden = true;
+    previewWarn.hidden = true;
     fileInput.value = '';
     fileNameEl.textContent = 'هیچ فایلی انتخاب نشده';
   });
@@ -520,10 +664,24 @@
     session = nextSession;
     memberReady = false;
     syncBar.classList.remove('is-connected');
-    if (!client || !session) {
-      syncText.textContent = 'حالت محلی — پشتیبان از تمام داده‌های مرورگر گرفته می‌شود (برای شامل شدن جداول Supabase وارد شو).';
+    if (!client) {
+      syncText.textContent = 'حالت محلی — اتصال Supabase در دسترس نیست.';
+      openAuthBtn.hidden = true;
+      logoutBtn.hidden = true;
+      localOnlyBanner.hidden = false;
+      updatePreviewWarning();
       return;
     }
+    if (!session) {
+      syncText.textContent = 'حالت محلی — برای شامل شدن جداول Supabase با ایمیل مشترک وارد شو.';
+      openAuthBtn.hidden = false;
+      logoutBtn.hidden = true;
+      localOnlyBanner.hidden = false;
+      updatePreviewWarning();
+      return;
+    }
+    openAuthBtn.hidden = true;
+    logoutBtn.hidden = false;
     try {
       const { data: member } = await client
         .from('workspace_members')
@@ -532,13 +690,20 @@
         .maybeSingle();
       if (!member) {
         syncText.textContent = 'این حساب عضو فضای مشترک نیست؛ فقط داده‌های محلی پشتیبان‌گیری می‌شوند.';
+        localOnlyBanner.hidden = false;
+        updatePreviewWarning();
         return;
       }
       memberReady = true;
+      localOnlyBanner.hidden = true;
+      authPanel.hidden = true;
       syncBar.classList.add('is-connected');
-      syncText.textContent = `متصل به حساب مشترک (${session.user.email}) — پشتیبان شامل داده‌های مرورگر و Supabase است.`;
+      syncText.textContent = `متصل به ایمیل مشترک (${session.user.email}) — پشتیبان شامل ۱۹ جدول Supabase و داده‌های مرورگر است.`;
+      updatePreviewWarning();
     } catch {
       syncText.textContent = 'حالت محلی — ارتباط با Supabase برقرار نشد.';
+      localOnlyBanner.hidden = false;
+      updatePreviewWarning();
     }
   }
 
