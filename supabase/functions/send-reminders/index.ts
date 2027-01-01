@@ -489,14 +489,14 @@ Deno.serve(async (req: Request) => {
 
   if (!caller) return jsonResponse(req, { error: "Unauthorized" }, 401);
 
-  let payload: { action?: string; endpoint?: string } = {};
+  let payload: { action?: string; endpoint?: string; event_id?: string } = {};
   try {
     payload = await req.json();
   } catch {
     payload = {};
   }
 
-  // ۲) ارسال تست اعلان Web Push مرورگر کروم توسط عضو واردشده
+  // ۲) ارسال تست اعلان Web Push مرورگر کروم توسط عضو واردشده یا cron
   if (payload.action === "test_push") {
     if (!secrets.vapidPublicKey || !secrets.vapidPrivateJwk || !secrets.vapidSubject) {
       return jsonResponse(req, { error: "missing_vapid_secrets" }, 503);
@@ -516,12 +516,38 @@ Deno.serve(async (req: Request) => {
       return jsonResponse(req, { error: "no_push_subscription" }, 404);
     }
 
+    let pushBody = "تست یادآوری کروم موفق بود! از این به بعد در روز مناسبت‌ها مثل ماهگرد و سالگرد برات پیام میاد.";
+    if (payload.event_id) {
+      const { data: ev } = await admin
+        .from("events")
+        .select("id,title,type,persian_month,persian_day,start_year,start_month,birth_year,is_recurring,interval_days")
+        .eq("workspace_id", WORKSPACE_ID)
+        .eq("id", payload.event_id)
+        .maybeSingle();
+      if (!ev) {
+        return jsonResponse(req, { error: "event_not_found" }, 404);
+      }
+      const evRow = ev as EventRow;
+      const { todayJ } = getTehranDates();
+      if (evRow.type === "monthly" && /ماه‌?\s*گرد/.test(evRow.title)) {
+        const startY = evRow.start_year ?? todayJ.jy;
+        const startM = evRow.start_month ?? todayJ.jm;
+        const months = Math.max(1, (todayJ.jy - startY) * 12 + (todayJ.jm - startM));
+        pushBody = `امروز ماهگردتونه! ${faDigits(months)} ماه از ${faDate(startY, startM, evRow.persian_day)} گذشته.`;
+      } else {
+        const simulatedJ = evRow.type === "monthly"
+          ? { jy: todayJ.jy, jm: todayJ.jm, jd: Math.min(evRow.persian_day, jalaali.jalaaliMonthLength(todayJ.jy, todayJ.jm)) }
+          : { jy: todayJ.jy, jm: evRow.persian_month ?? todayJ.jm, jd: evRow.persian_day };
+        pushBody = buildReminderMessage(evRow, "on_day", simulatedJ) || `امروز روز «${evRow.title}» است.`;
+      }
+    }
+
     const pushRes = await broadcastWebPush(
       admin,
       subs as PushSubRow[],
       {
         title: NOTIFICATION_TITLE,
-        body: "تست یادآوری کروم موفق بود! از این به بعد در روز مناسبت‌ها مثل ماهگرد و سالگرد برات پیام میاد.",
+        body: pushBody,
         url: "/reminders",
         tag: `reminder-test-${Date.now()}`
       },
@@ -531,7 +557,7 @@ Deno.serve(async (req: Request) => {
       console.error("send_reminders_push_test_failed", pushRes);
       return jsonResponse(req, { error: "push_failed", ...pushRes }, 502);
     }
-    return jsonResponse(req, { ok: true, mode: "test_push", ...pushRes });
+    return jsonResponse(req, { ok: true, mode: "test_push", body: pushBody, ...pushRes });
   }
 
   // ۳) ارسال ایمیل تست توسط عضو واردشده
